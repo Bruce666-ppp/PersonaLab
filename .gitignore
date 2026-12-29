@@ -241,3 +241,11 @@ pages-dist/
 !.env.example
 test-results/
 playwright-report/
+Launch-local-demo.cmd
+*.har.zip
+*.trace
+evidence/
+reports/
+*.sqlite3-*
+*.jsonl
+*.log

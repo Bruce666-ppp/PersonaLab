@@ -1,0 +1,35 @@
+name: personalab
+
+x-runtime: &runtime
+  build: .
+  init: true
+  ports:
+    - "127.0.0.1:8000:8000"
+  volumes:
+    - evidence:/data
+  environment:
+    LAB_WORKERS: ${LAB_WORKERS:-2}
+    LAB_RETENTION_DAYS: ${LAB_RETENTION_DAYS:-0}
+  security_opt:
+    - no-new-privileges:true
+    - seccomp=./deploy/seccomp_profile.json
+  shm_size: "512mb"
+  mem_limit: 3g
+  cpus: 2
+  pids_limit: 512
+  healthcheck:
+    test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+    interval: 20s
+    timeout: 5s
+    retries: 3
+
+services:
+  app:
+    <<: *runtime
+  demo:
+    <<: *runtime
+    profiles: [demo]
+    command: ["--demo"]
+
+volumes:
+  evidence: {}

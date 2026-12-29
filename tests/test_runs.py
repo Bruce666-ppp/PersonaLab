@@ -82,3 +82,18 @@ def test_failure_timeout_cancel(tmp_path, site):
         bad = finish(c, url)
         assert bad["status"] == "failed" and bad["error"] == "Success condition unmet"
         assert bad["issues"][-1]["level"] == "Hypothesis"
+
+
+def test_start_and_failure_override_matching_success(tmp_path, site):
+    with client(tmp_path, local=site) as c:
+        present = {"kind": "text", "value": "Find a trail"}
+        missing = {"kind": "visible", "value": "#does-not-exist"}
+        for checks, message in [
+            ({"start": missing}, "Start condition unmet"),
+            ({"start": present, "failure": present}, "Failure condition observed"),
+        ]:
+            data = setup(c, site, goal=present["value"], steps=[], **checks)
+            attempt = finish(c, launch(c, data)[0])
+            assert attempt["status"] == "failed" and attempt["error"] == message
+            assert attempt["steps"][0]["result"] == "failed"
+            assert attempt["steps"][0]["screenshot"] == "1.jpg"

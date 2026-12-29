@@ -23,4 +23,11 @@ if __name__ == "__main__":
     server = uvicorn.Server(
         uvicorn.Config(create_app(), host=host, port=8000, access_log=False, proxy_headers=False)
     )
-    asyncio.run(server.serve())
+    try:
+        asyncio.run(server.serve())
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if args.demo:
+            fixture.shutdown()
+            fixture.server_close()

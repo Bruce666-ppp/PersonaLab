@@ -45,6 +45,8 @@ def origin(url, local=""):
         base = f"{u.scheme}://{host}" + (
             f":{port}" if port and port != (443 if u.scheme == "https" else 80) else ""
         )
+        if host == "127.0.0.1" and port == 8000:
+            raise Blocked("The control plane cannot be a test target")
         if host == "127.0.0.1" and base == local and port:
             return base
         if port and port not in (80, 443):

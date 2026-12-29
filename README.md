@@ -1,2 +1,94 @@
-# PersonaLab
+# PersonaLab — AI UX Testing Agent
+
+**Different minds. Better experiences.**
+
 An open-source, local-first AI usability testing platform that simulates diverse user personas, interacts with real websites, and generates evidence-based UX evaluation reports.
+
+[中文说明](README_CN.md) · [Architecture](docs/02-architecture.md) · [Verification](docs/05-verification.md) · [Security](SECURITY.md)
+
+**1.0.0-rc.1** is a prerelease for authorized, non-sensitive test surfaces. The local UI is in Chinese. The separate English product site contains labeled sample data. The application does not require a model, GPU, subscription or cloud account.
+
+## Quick start
+
+Use Python 3.12, Node 24 or a compatible newer Node release, npm and Git. While the PR is open, check out the development branch. For a checkout you already have, start at the virtual environment step.
+
+```sh
+git clone --branch feature/persona-lab-v1 https://github.com/Bruce666-ppp/PersonaLab.git
+cd PersonaLab
+python -m venv .venv
+```
+
+Activate with `source .venv/bin/activate` on macOS/Linux or `.\.venv\Scripts\Activate.ps1` on Windows PowerShell. On Windows you can instead use `.\.venv\Scripts\python.exe` in place of `python` below.
+
+```sh
+python -m pip install -r requirements.txt
+python -m playwright install --only-shell chromium
+npm ci --prefix web --ignore-scripts --no-audit --no-fund
+npm --prefix web run build
+python -m lab --demo
+```
+
+Open [the workspace](http://127.0.0.1:8000). On Linux you may need Playwright's system packages. Follow the [browser installation guide](https://playwright.dev/python/docs/browsers). Once dependencies and the browser are installed, the included test journey works offline. The demo switch serves Northline on a second port and permits only that specific loopback origin as a development exception. Start with `python -m lab` to keep all loopback targets blocked. Stop with Ctrl+C.
+
+### First real test
+
+1. Select **运行本地示例**. Inspect the authorized fictional value Atlas, the target controls and the condition that verifies visible text.
+2. Keep **DETERMINISTIC** and **Digital Native**. Optionally check **Domain Expert** and set repeats to 2. Select **开始测试**.
+3. Inspect each step and its JPEG. The direct path visits the guide, enters Atlas in the search field, clicks Search and opens the Atlas result. The expert strategy takes an additional DOM observation.
+4. Use **测试报告** to reopen a run, compare a baseline or export HTML, JSON or PDF. Choose **重新运行** for a new run with the current persona settings. **实时会话** lists queued and active sessions.
+
+### Test your own project
+
+Use **新建项目** to enter an authorized canonical URL. For a local development server, explicitly set `LAB_LOOPBACK=http://127.0.0.1:5173` in the process environment before starting the app without the demo switch. Use the numeric host and matching port. Never allow the PersonaLab control port. Choose **新建任务** to define the starting state, allowed actions, optional failure check, limits and the required outcome. Copy a task to edit its steps without changing historical runs.
+
+Actions accept an exact text label, a simple `#id` or a single `.class` where applicable. Navigation waits take an exact site-relative path. The available inputs are built-in fictional strings. Success checks support visible body text, a visible element, a path or title text. The first observed success ends the session. Use a condition unique to the intended final state. A description alone does not generate or authorize actions.
+
+## Execution and cost
+
+|Mode|Behavior|Operator choice|
+|---|---|---|
+|DETERMINISTIC|Ordered steps and explicit persona parameters. No visual reasoning or model calls.|Default. CPU only is sufficient.|
+|LOCAL_AI|Ollama chooses a remaining action index. Optional vision needs a positive capability response. Optional interpretation uses one extra budgeted text call and produces a hypothesis.|Set LAB_OLLAMA_MODEL to an installed, local-only model on 127.0.0.1 port 11434. Enable LAB_VISION=1 for images. No models are pulled.|
+|EXTERNAL_AI|OpenAI-compatible HTTPS chat completions. Only after explicit per-batch consent. No image or raw page-body transmission.|Set LAB_API_ENDPOINT to the complete endpoint, LAB_API_MODEL, LAB_API_KEY and a positive LAB_API_CALLS daily limit. Calls can cost money.|
+
+Set environment variables in your shell or through a local secret manager. Native Python does not read .env automatically. See [.env.example](.env.example). Never put credentials in the UI or a Git-tracked file. The external request can contain the goal, success condition, persona strategy and assumptions, authorized steps and up to 24 control labels. Its call cap is shared per UTC day per SQLite database. Attempts including retries count and can consume budget. A call limit cannot guarantee a currency limit. Set provider-side spend controls as well.
+
+Invalid model replies and timeouts get at most two attempts per decision. No adapter can add a new URL, issue code or declare a pass. If inference fails, rerun in deterministic mode. Model capability labels in Settings describe configuration. A real connection is checked at execution.
+
+## Local architecture
+
+```mermaid
+flowchart LR
+  UI[React + TypeScript] --> API[FastAPI]
+  API --> SQLite[(SQLite)]
+  API --> Queue[Bounded async queue]
+  Queue --> Plans[Rules or constrained model]
+  Queue --> Browser[Isolated Chromium]
+  Browser --> Gate[Origin and DNS checks]
+  Gate --> Target[Authorized target]
+  Queue --> Evidence[Local steps, trace and images]
+  Evidence --> Reports[JSON / HTML / PDF]
+```
+
+The API serves the compiled Vite app on one origin. Use a single server process. Default concurrency is 2, configurable from 1 to 4. The queue accepts up to 32 outstanding sessions. A launch supports 5 personas and 5 repeats each. A session is capped at 30 steps, 180 seconds, 120 requests, 2 MB per response, 16 MB of response bodies and 600 KB per saved JPEG. Time limits include startup and exclude queue wait. Slow teardown may extend wall time.
+
+Runtime records live under `.lab/` by default. Set `LAB_RETENTION_DAYS` to 1–365 to clear expired screenshots and trace archives at startup. Zero means manual cleanup. The report page also has a confirmation step for removing a run's media. Steps, DOM excerpts, costs and exported files remain. See [security boundaries](docs/03-security-model.md) before testing sensitive surfaces.
+
+## Docker Compose
+
+Use `docker compose up --build` for the standard app or `docker compose --profile demo up --build demo` for the isolated fixture. Run one variant at a time. Both use the same named local volume and loopback port 8000. Use `docker compose stop` or `docker compose --profile demo stop` to stop. The image runs as pwuser with a [namespace-aware seccomp profile](deploy/NOTICE.md). Host user-namespace support is required. The provided Compose setup exposes no model credentials and runs deterministic tests. Native installation is recommended for local Ollama.
+
+## Static site
+
+`npm --prefix web run build:pages` creates `web/pages-dist/` with base `/PersonaLab/`. Only this directory is eligible for Pages. The intended URL is [bruce666-ppp.github.io/PersonaLab/](https://bruce666-ppp.github.io/PersonaLab/). Publication is separate from building. A maintainer can configure GitHub Actions as the Pages source and manually dispatch the workflow on main after review. GitHub Pages cannot run the API, browser queue or SQLite application.
+
+## Limitations and troubleshooting
+
+- **Blank app or 404**. Build the client first and restart Python from the repository root. Open port 8000. Port 8765 serves the isolated example target.
+- **Browser unavailable**. Install the browser in the same environment as the server. If Google Chrome is already installed, set LAB_BROWSER=chrome. Check host sandbox support. Keep the Chromium sandbox enabled.
+- **Restricted page**. Only sanitized, same-origin GET requests are supported. Redirects, login, downloads, cross-origin CDNs, form submissions and many dynamic features are intentionally unavailable. Use the final direct URL and a staging copy. Automatic checks can miss side effects on poorly designed GET endpoints.
+- **Inference unavailable**. The default mode works without a key. Check local model availability and vision capability before requesting local reasoning. Provider-specific compatibility is unverified.
+- **Interpretation**. Personas encode assumptions. Automatic DOM checks cannot certify WCAG conformance. Inspect timing and evidence in comparable environments. No composite score is issued.
+- **Screenshots**. Input masking is best effort. Review files locally before sharing. The [contribution guide](CONTRIBUTING.md) covers reproducible previews and testing.
+
+Distributed under the existing [MIT license](LICENSE). The vendored Playwright Docker profile has its [own license](deploy/LICENSE.Playwright).

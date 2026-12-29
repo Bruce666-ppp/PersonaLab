@@ -53,6 +53,8 @@ def test_unsafe_urls(url):
 
 
 def test_dns_and_origin(monkeypatch, site):
+    with pytest.raises(Blocked, match="control plane"):
+        origin("http://127.0.0.1:8000/api/health", "http://127.0.0.1:8000")
     assert origin("https://example.org:443/") == "https://example.org"
     assert origin(site, site) == site
     answers = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
