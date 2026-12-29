@@ -13,6 +13,8 @@ from .models import Project, Task
 from .policy import Blocked, origin
 from .store import Store
 from . import personas
+from . import runs
+from .queue import Queue
 from .network import safe_path
 
 
@@ -23,9 +25,11 @@ def create_app(config=None):
     async def lifespan(app):
         app.state.store = Store(cfg.root)
         personas.seed(app.state.store)
+        app.state.queue = Queue(cfg, app.state.store)
         try:
             yield
         finally:
+            await app.state.queue.close()
             app.state.store.db.dispose()
 
     app = FastAPI(
@@ -112,6 +116,7 @@ def create_app(config=None):
         return app.state.store.put("task", data.model_dump())
 
     personas.routes(app)
+    runs.routes(app)
     dist = Path(__file__).resolve().parents[1] / "web" / "dist"
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True))

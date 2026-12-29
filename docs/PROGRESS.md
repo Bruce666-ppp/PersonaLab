@@ -13,3 +13,6 @@ Playwright driving installed Chrome with a fresh context. PASS 2 tests covering 
 
 ## 04 · Personas and agents
 Five editable scenarios and CRUD, explicit strategy actions, bounded selection from authorized steps, optional local vision capability check and consent-gated external text planner. PASS 3 targeted tests including invalid JSON, limits and persisted persona changes. Adapter tests use controlled responses. Live model calls NOT RUN. Fallback is explicit deterministic relaunch to keep mode labels truthful.
+
+## 05 · Execution and evaluation
+PASS 2 integration tests for multi-persona Chrome sessions, distinct strategy steps, real JPEG, HTML, JSON and PDF, restart, comparison, failure, timeout and cancellation. Initial Windows subprocess cleanup warnings prompted a guarded driver startup and draining aborted navigation. Rerun clean apart from third-party AnyIO deprecation. No calibrated UX score.

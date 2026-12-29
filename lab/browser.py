@@ -43,8 +43,15 @@ class Browser:
         safe_path(self.page.url)
 
     async def visit(self, url):
+        navigation = asyncio.create_task(
+            self.page.goto(url, wait_until="domcontentloaded", timeout=12000)
+        )
         try:
-            await self.page.goto(url, wait_until="domcontentloaded", timeout=12000)
+            await asyncio.shield(navigation)
+        except asyncio.CancelledError:
+            await self.page.close()
+            await asyncio.gather(navigation, return_exceptions=True)
+            raise
         except Error:
             if self.gate.error:
                 raise Blocked(self.gate.error) from None
@@ -162,10 +169,21 @@ class Browser:
 
 
 @asynccontextmanager
+async def driver():
+    # Cancellation can arrive while the Playwright pipe is still being created.
+    start = asyncio.create_task(async_playwright().start())
+    try:
+        yield await asyncio.shield(start)
+    finally:
+        pw = await start
+        await pw.stop()
+
+
+@asynccontextmanager
 async def session(cfg, task, folder, shots=True, trace=False, language="en-US"):
     gate = Gate(task.url, cfg.local)
     folder.mkdir(exist_ok=True, parents=True)
-    async with async_playwright() as pw:
+    async with driver() as pw:
         browser = await pw.chromium.launch(
             channel=cfg.channel,
             headless=True,
