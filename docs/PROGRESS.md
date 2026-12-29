@@ -7,3 +7,6 @@ Read Maze, Browser Use, Playwright, Ollama, axe-core and OWASP references. Verif
 
 ## 02 · Foundation
 FastAPI with same-origin checks, typed contracts, SQLAlchemy SQLite store, Vite and local launcher. PASS 1 API persistence test, Ruff, TS and production shell build. A Starlette dependency emits an AnyIO deprecation warning. Node dependencies installed with scripts disabled.
+
+## 03 · Browser engine
+Playwright driving installed Chrome with a fresh context. PASS 2 tests covering real input, navigation, DOM, scrolling, keys, JPEG, trace and blocked metadata redirect. Windows sandbox blocked Chrome crash handler, so ran with approved process access and workspace pytest temp root. Improved redirect error attribution after an initial assertion failure. Redirects are denied even on the same origin. Use canonical targets.
