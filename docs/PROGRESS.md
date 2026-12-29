@@ -10,3 +10,6 @@ FastAPI with same-origin checks, typed contracts, SQLAlchemy SQLite store, Vite 
 
 ## 03 · Browser engine
 Playwright driving installed Chrome with a fresh context. PASS 2 tests covering real input, navigation, DOM, scrolling, keys, JPEG, trace and blocked metadata redirect. Windows sandbox blocked Chrome crash handler, so ran with approved process access and workspace pytest temp root. Improved redirect error attribution after an initial assertion failure. Redirects are denied even on the same origin. Use canonical targets.
+
+## 04 · Personas and agents
+Five editable scenarios and CRUD, explicit strategy actions, bounded selection from authorized steps, optional local vision capability check and consent-gated external text planner. PASS 3 targeted tests including invalid JSON, limits and persisted persona changes. Adapter tests use controlled responses. Live model calls NOT RUN. Fallback is explicit deterministic relaunch to keep mode labels truthful.

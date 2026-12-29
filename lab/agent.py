@@ -1,0 +1,163 @@
+import asyncio
+from contextlib import suppress
+from time import monotonic
+from playwright.async_api import Error, TimeoutError as LocatorTimeout
+
+from .browser import session
+from .models import Action, Task
+from .planners import Rules, Model
+from .policy import Blocked
+from .store import now
+
+
+def task_from(data):
+    return Task.model_validate({k: data[k] for k in Task.model_fields if k in data})
+
+
+class Agent:
+    """Bound every strategy and model to the same observe-plan-act-verify-record loop."""
+
+    def __init__(self, cfg, run, save, spend):
+        self.cfg, self.run, self.save = cfg, run, save
+        self.task = task_from(run["task"])
+        self.strategy = run["persona"]["strategy"]
+        self.remaining = list(self.task.steps)
+        self.planner = Rules() if run["mode"] == "DETERMINISTIC" else Model(cfg, run, spend)
+        self.probe = {
+            "keyboard": Action(kind="key", value="Tab"),
+            "inspect": Action(kind="inspect"),
+        }.get(self.strategy)
+        self.retried = False
+
+    async def observe(self):
+        return await self.browser.observe()
+
+    async def plan(self, obs):
+        if self.probe:
+            action, self.probe = self.probe, None
+            return action, "Persona strategy · " + self.strategy
+        index, reason = await self.planner.choose(self.remaining, obs, self.browser)
+        return self.remaining.pop(index), reason
+
+    async def act(self, action):
+        if self.strategy == "careful":
+            await asyncio.sleep(0.6)
+        if action is None:
+            await self.browser.visit(self.task.url)
+        else:
+            await self.browser.act(action, self.task.test_data)
+
+    async def verify(self, first):
+        if first and self.task.start and not await self.browser.matches(self.task.start):
+            raise Blocked("Start condition unmet")
+        if await self.browser.matches(self.task.failure):
+            raise Blocked("Failure condition observed")
+        return await self.browser.matches(self.task.success)
+
+    async def record(self, action, reason, obs, result, error, elapsed):
+        step_id = len(self.run["steps"]) + 1
+        shot = None
+        if obs:
+            with suppress(Error, Blocked):
+                shot = await self.browser.capture(step_id)
+        self.run["steps"].append(
+            {
+                "id": step_id,
+                "action": action.kind if action else "visit",
+                "target": (action.target or action.value)
+                if action
+                else self.task.url.split("?")[0],
+                "reason": reason,
+                "timestamp": now(),
+                "result": result,
+                "error": error,
+                "screenshot": shot,
+                "source": "Playwright DOM" if obs else "Runner",
+                "dom": obs,
+                "elapsed_ms": round(elapsed * 1000),
+            }
+        )
+        self.save()
+
+    async def execute(self, folder):
+        async with session(
+            self.cfg,
+            self.task,
+            folder,
+            self.run["screenshots"],
+            self.run["trace"],
+            self.run["persona"]["language"],
+        ) as self.browser:
+            obs = None
+            for i in range(self.task.max_steps):
+                reason = "Open target"
+                action = None
+                t0 = monotonic()
+                if i:
+                    action, reason = await self.plan(obs)
+                error = ""
+                success = False
+                result = "ok"
+                obs = None
+                try:
+                    await self.act(action)
+                    obs = await self.observe()
+                    success = await self.verify(i == 0)
+                    if success:
+                        result = "verified"
+                    elif not self.remaining and not self.probe:
+                        # Permit asynchronous rendering without modifying the task.
+                        for _ in range(4):
+                            await asyncio.sleep(0.2)
+                            if await self.verify(False):
+                                success = True
+                                result = "verified"
+                                break
+                        obs = await self.observe()
+                        if not success:
+                            raise Blocked("Success condition unmet")
+                    if self.retried:
+                        self.run["recoveries"] += 1
+                        self.retried = False
+                except LocatorTimeout:
+                    if (
+                        action
+                        and action.kind in {"check", "wait", "click", "fill"}
+                        and not self.retried
+                        and self.strategy != "quick"
+                        and i + 1 < self.task.max_steps
+                    ):
+                        # Retry observation only for clicks. A click might already have fired.
+                        if (
+                            action.kind == "click"
+                            and await self.browser.locator(action.target).count()
+                        ):
+                            error = "Click did not settle"
+                            result = "failed"
+                        else:
+                            self.remaining.insert(0, action)
+                            error = "Target timed out. One retry scheduled"
+                            self.retried = True
+                            result = "retry"
+                    else:
+                        error = "Page or locator timeout"
+                        result = "timeout"
+                except Blocked as e:
+                    error = str(e)
+                    result = "failed"
+                except Error:
+                    error = (
+                        self.browser.gate.error or "Browser action failed or target was ambiguous"
+                    )
+                    result = "failed"
+                if not obs:
+                    with suppress(Error, Blocked):
+                        obs = await self.observe()
+                await self.record(action, reason, obs, result, error, monotonic() - t0)
+                if result == "timeout":
+                    raise TimeoutError(error)
+                if result == "failed":
+                    raise Blocked(error)
+                if success:
+                    return
+            raise Blocked("Step limit reached")

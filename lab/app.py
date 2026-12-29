@@ -12,6 +12,8 @@ from .config import Config
 from .models import Project, Task
 from .policy import Blocked, origin
 from .store import Store
+from . import personas
+from .network import safe_path
 
 
 def create_app(config=None):
@@ -20,6 +22,7 @@ def create_app(config=None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.store = Store(cfg.root)
+        personas.seed(app.state.store)
         try:
             yield
         finally:
@@ -82,10 +85,12 @@ def create_app(config=None):
     @app.post("/api/projects", status_code=201)
     async def project(data: Project):
         origin(data.url, cfg.local)
+        safe_path(data.url)
         return app.state.store.put("project", data.model_dump())
 
     @app.put("/api/projects/{id}")
     async def edit_project(id: str, data: Project):
+        safe_path(data.url)
         old = app.state.store.get("project", id)
         if origin(data.url, cfg.local) != origin(old["url"], cfg.local):
             raise Blocked("Create a new project to change the allowed origin")
@@ -97,6 +102,7 @@ def create_app(config=None):
 
     @app.post("/api/tasks", status_code=201)
     async def task(data: Task):
+        safe_path(data.url)
         p = app.state.store.get("project", data.project_id)
         if (
             origin(data.url, cfg.local) != origin(p["url"], cfg.local)
@@ -105,6 +111,7 @@ def create_app(config=None):
             raise Blocked("Target and allowed domain must match project origin")
         return app.state.store.put("task", data.model_dump())
 
+    personas.routes(app)
     dist = Path(__file__).resolve().parents[1] / "web" / "dist"
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True))
