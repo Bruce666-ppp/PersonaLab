@@ -19,3 +19,6 @@ PASS 2 integration tests for multi-persona Chrome sessions, distinct strategy st
 
 ## 06 · Product UI
 React with semantic controls and custom CSS, Chinese local UI, original inline vector portraits, persistent theme, server-backed forms, live polling, export, batch switcher, evidence and trend view. Explicit --demo launcher. PASS TypeScript, ESLint, Vite build and a full UI test with real replay and JSON download. Inspected 1440px light and 390px dark layouts. Screen captures stored outside the repository.
+
+## 07 · QA and product site
+Built the static Vite site under /PersonaLab/ with labeled sample data and no API traffic. PASS 44 pytest cases on a fresh Python 3.12 environment using the matching Playwright 1.66 Chromium headless shell, 2 Vitest cases, Ruff, TypeScript, ESLint and both builds. An initial run using the updated runtime had one timing-sensitive recovery failure. The fixture now waits for the first recorded retry before exposing the result. All assertions retained. Added bounded local hypothesis review and capability, consent and budget protocol tests. Real AI inference NOT RUN.

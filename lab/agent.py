@@ -28,6 +28,7 @@ class Agent:
             "inspect": Action(kind="inspect"),
         }.get(self.strategy)
         self.retried = False
+        self.observed = {}
 
     async def observe(self):
         return await self.browser.observe()
@@ -48,11 +49,16 @@ class Agent:
             await self.browser.act(action, self.task.test_data)
 
     async def verify(self, first):
-        if first and self.task.start and not await self.browser.matches(self.task.start):
+        if first and self.task.start:
+            self.observed["start"] = await self.browser.matches(self.task.start)
+        if self.observed.get("start") is False:
             raise Blocked("Start condition unmet")
-        if await self.browser.matches(self.task.failure):
+        if self.task.failure:
+            self.observed["failure"] = await self.browser.matches(self.task.failure)
+        if self.observed.get("failure"):
             raise Blocked("Failure condition observed")
-        return await self.browser.matches(self.task.success)
+        self.observed["success"] = await self.browser.matches(self.task.success)
+        return self.observed["success"]
 
     async def record(self, action, reason, obs, result, error, elapsed):
         step_id = len(self.run["steps"]) + 1
@@ -70,6 +76,7 @@ class Agent:
                 "reason": reason,
                 "timestamp": now(),
                 "result": result,
+                "checks": self.observed,
                 "error": error,
                 "screenshot": shot,
                 "source": "Playwright DOM" if obs else "Runner",
@@ -90,11 +97,23 @@ class Agent:
         ) as self.browser:
             obs = None
             for i in range(self.task.max_steps):
+                self.observed = {}
                 reason = "Open target"
                 action = None
                 t0 = monotonic()
                 if i:
-                    action, reason = await self.plan(obs)
+                    try:
+                        action, reason = await self.plan(obs)
+                    except Blocked as e:
+                        await self.record(
+                            Action(kind="inspect"),
+                            "Planning stopped",
+                            obs,
+                            "failed",
+                            str(e),
+                            monotonic() - t0,
+                        )
+                        raise
                 error = ""
                 success = False
                 result = "ok"
@@ -119,6 +138,16 @@ class Agent:
                     if self.retried:
                         self.run["recoveries"] += 1
                         self.retried = False
+                except asyncio.CancelledError:
+                    await self.record(
+                        action,
+                        reason,
+                        None,
+                        "interrupted",
+                        "Operation interrupted",
+                        monotonic() - t0,
+                    )
+                    raise
                 except LocatorTimeout:
                     if (
                         action

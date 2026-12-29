@@ -23,10 +23,17 @@ CSP = (
 
 def safe_path(url):
     parsed = urlsplit(url)
-    path = parsed.path + "?" + parsed.query
+    path = parsed.path + "?" + parsed.query + "#" + parsed.fragment
     for _ in range(3):
         path = unquote(path)
-    if RISK.search(path) or any(c in path for c in ("\r", "\n", "\\", "\x00")):
+    if (
+        RISK.search(path)
+        or re.search(
+            r"(?i)([?&#](key|pwd|signature|sig|session|code|jwt|access|email)=|[\w.+-]+@[\w.-]+\.\w+)",
+            path,
+        )
+        or any(c in path for c in ("\r", "\n", "\\", "\x00"))
+    ):
         raise Blocked("Sensitive or unsafe URL blocked")
 
 
@@ -35,7 +42,9 @@ def resolve(host, port, local):
     if not answers:
         raise Blocked("No DNS answer")
     for *_, address in answers:
-        if not (local and address[0] == "127.0.0.1"):
+        if local and address[0] != "127.0.0.1":
+            raise Blocked("Unexpected local address")
+        if not local:
             public(address[0])
     return sorted(answers, key=lambda a: a[0] != socket.AF_INET)[0]
 

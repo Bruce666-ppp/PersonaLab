@@ -18,6 +18,7 @@ SNAPSHOT = """() => {
    if(e.matches('button,input:not([type=hidden]),textarea,select,[role="button"]') && !label(e) && !e.hasAttribute('aria-labelledby')) warnings.push('Check control name at node '+i)
  }
  return {title:document.title.slice(0,160), text:(document.body?.innerText||'').slice(0,2400),
+    focus:nodes.indexOf(document.activeElement),
     nodes:nodes.map(e=>[e.localName,label(e)]),warnings:warnings.slice(0,20)}
 }"""
 
@@ -97,6 +98,7 @@ class Browser:
             quality=65,
             timeout=2500,
             animations="disabled",
+            mask_color="#d3e6e3",
             mask=[self.page.locator("input, textarea, [contenteditable]")],
         )
         if len(raw) > 600_000:
@@ -113,7 +115,11 @@ class Browser:
         if kind in {"click", "fill"}:
             loc = self.locator(target)
             await loc.wait_for(state="visible", timeout=1200)
-            info = await loc.evaluate("""e=>{
+            # Keep the validated node handle through dispatch. A selector can be retargeted.
+            node = await loc.element_handle(timeout=1200)
+            if not node or await loc.count() != 1:
+                raise Blocked("Choose a unique visible control")
+            info = await node.evaluate("""e=>{
               const b=e.closest('button,a,input,textarea,[role=button]')||e
               return {tag:b.localName,type:b.type||'', href:b.href||'',form:!!b.form,
                 danger:b.hasAttribute('download')||!!b.target||!!b.closest('[contenteditable]'),
@@ -129,7 +135,7 @@ class Browser:
                     or info["type"] not in ("text", "search", "textarea")
                 ):
                     raise Blocked("Only authorized fictional text in plain fields is allowed")
-                await loc.fill(value)
+                await node.fill(value)
             else:
                 if info["tag"] == "a":
                     if origin(info["href"], self.gate.local) != self.gate.allowed:
@@ -145,7 +151,7 @@ class Browser:
                     )
                 ):
                     raise Blocked("Only navigation and search controls are allowed")
-                await loc.click()
+                await node.click()
         elif kind == "key":
             if value not in ("Tab", "ArrowDown", "ArrowUp", "Escape"):
                 raise Blocked("Key blocked")

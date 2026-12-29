@@ -326,6 +326,7 @@ export function Session({ id, w, open, back, retry, onChange, fail }: Props) {
             <>
               <section className="panel">
                 <h2>发现与建议</h2>
+                {r.review_error && <p className="error">{r.review_error}</p>}
                 {!r.issues.length && <p>这些自动检查未发现问题。</p>}
                 {r.issues.map((x, i) => (
                   <article key={i} className="issue">

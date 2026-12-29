@@ -80,3 +80,42 @@ def test_ui_demo_and_replay(ui):
     button("测试报告").click()
     expect(ui.get_by_text("近七天运行趋势")).to_be_visible()
     capture(ui, "trends")
+
+
+def test_manual_project_task_and_persona(ui, site):
+    def button(name):
+        return ui.get_by_role("button", name=name, exact=True).first
+
+    button("新建项目").click()
+    ui.get_by_label("项目名称").fill("Study")
+    ui.get_by_label("目标网址").fill("http://127.0.0.1:1")
+    button("创建项目").click()
+    expect(ui.get_by_role("alert")).to_be_visible()
+    ui.get_by_label("目标网址").fill(site)
+    button("创建项目").click()
+    button("新建任务").click()
+    ui.get_by_label("任务名称").fill("Trail lookup")
+    ui.get_by_label("任务描述").fill("Open a route")
+    for i, (action, target) in enumerate(
+        [("fill", "#query"), ("click", "Search"), ("click", "Open Atlas")], 1
+    ):
+        button("添加步骤").click()
+        ui.get_by_label(f"操作 {i}").select_option(action)
+        ui.get_by_label(f"目标 {i}").fill(target)
+    ui.get_by_label("我授权", exact=False).check()
+    ui.get_by_label("成功条件", exact=True).fill("Atlas trail")
+    ui.set_viewport_size({"width": 375, "height": 812})
+    capture(ui, "task")
+    assert ui.locator("dialog").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    button("保存任务").click()
+    ui.set_viewport_size({"width": 1280, "height": 860})
+    button("运行任务").click()
+    button("开始测试").click()
+    expect(ui.get_by_text("成功", exact=True)).to_be_visible(timeout=40000)
+    button("用户画像").click()
+    button("新建画像").click()
+    ui.get_by_label("画像名称").fill("Custom Reader")
+    button("保存画像").click()
+    expect(ui.get_by_text("Custom Reader", exact=True)).to_be_visible()
+    ui.reload()
+    expect(ui.get_by_text("Trail lookup", exact=True)).to_be_visible()

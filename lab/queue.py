@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from playwright.async_api import Error
 
 from .agent import Agent
+from .planners import explain_local
 from .evaluation import evaluate, summary, ACTIVE
 from .policy import Blocked, origin
 from .store import now
@@ -51,6 +52,8 @@ class Queue:
             raise HTTPException(429, "Queue full. Try again after a run finishes")
         if data.mode == "LOCAL_AI" and not self.cfg.ollama:
             raise Blocked("No local model configured. Use deterministic mode")
+        if data.explain and data.mode != "LOCAL_AI":
+            raise Blocked("Model explanation is local-only")
         if data.mode == "EXTERNAL_AI" and (not self.cfg.external or not data.transmit):
             raise Blocked("External AI disabled or sharing not authorized")
         task = self.store.get("task", data.task_id)
@@ -128,6 +131,17 @@ class Queue:
                 status, error = "failed", "Runner error · " + type(e).__name__
             finally:
                 r["elapsed_ms"] = round((monotonic() - start) * 1000)
+                if r["explain"] and status in {"success", "failed"} and r["steps"]:
+                    remaining = duration - (monotonic() - start)
+                    try:
+                        async with asyncio.timeout(max(0, min(10, remaining))):
+                            r["model_review"] = await explain_local(self.cfg, r)
+                    except asyncio.CancelledError:
+                        status, error = "cancelled", "Stopped by operator"
+                    except Blocked as e:
+                        r["review_error"] = str(e)
+                    except Exception:
+                        r["review_error"] = "No validated local explanation available"
                 self.finish(r, status, error)
 
     def cancel(self, id):

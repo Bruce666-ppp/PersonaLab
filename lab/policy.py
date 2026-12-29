@@ -11,6 +11,8 @@ def public(host):
     ip = ipaddress.ip_address(host)
     if (
         not ip.is_global
+        or str(ip) == "168.63.129.16"
+        or ip in ipaddress.ip_network("64:ff9b::/96")
         or ip.is_multicast
         or ip.is_reserved
         or getattr(ip, "ipv4_mapped", None)

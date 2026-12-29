@@ -494,6 +494,7 @@ export function LaunchForm({
             repeats: Number(x.repeats),
             screenshots: !!x.screenshots,
             trace: !!x.trace,
+            explain: mode === "LOCAL_AI" && !!x.explain,
             calls: Number(x.calls || 6),
             transmit: !!x.transmit,
           });
@@ -562,6 +563,12 @@ export function LaunchForm({
               (h.vision ? "验证视觉能力后使用截图。" : "只使用控件文本。")
             : "外部服务可能收费。每日上限 " + h.budget + " 次调用。"}
       </small>
+      {mode === "LOCAL_AI" && (
+        <label className="row">
+          <input type="checkbox" name="explain" />
+          额外使用一次预算，让本地模型根据步骤与无障碍提示提出研究假设
+        </label>
+      )}
       {mode === "EXTERNAL_AI" && (
         <label className="row">
           <input required type="checkbox" name="transmit" />

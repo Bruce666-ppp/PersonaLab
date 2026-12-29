@@ -73,10 +73,12 @@ def evaluate(run):
         "accessibility_warnings": sum(" · " in k for k in issues),
     }
     run["issues"] = list(issues.values())
+    if run.get("model_review"):
+        run["issues"].append(run["model_review"])
     run["summary"] = (
         f"{run['persona']['name']} · {run['status']} after {len(steps)} recorded steps. {run['error']}".strip()
     )
-    run["limitations"] = LIMITATIONS
+    run["limitations"] = LIMITATIONS + ([run["review_error"]] if run.get("review_error") else [])
 
 
 def summary(r):

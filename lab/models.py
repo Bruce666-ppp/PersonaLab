@@ -66,6 +66,21 @@ class Task(Input):
 
     @model_validator(mode="after")
     def limits(self):
+        for action in self.steps:
+            if action.kind == "fill" and (
+                not self.test_data
+                or action.value not in {"Atlas", "PersonaLab Test", "demo@example.invalid"}
+            ):
+                raise ValueError("Authorize fictional data before using fill")
+            if action.kind in {"click", "check", "fill", "wait"} and not action.target:
+                raise ValueError("A target is required")
+            if action.kind == "key" and action.value not in {
+                "Tab",
+                "Escape",
+                "ArrowUp",
+                "ArrowDown",
+            }:
+                raise ValueError("Select a safe navigation key")
         if len(self.steps) + 1 > self.max_steps:
             raise ValueError("Step limit must include the initial visit")
         return self
@@ -78,5 +93,6 @@ class Launch(Input):
     repeats: int = Field(1, ge=1, le=5)
     screenshots: bool = True
     trace: bool = False
+    explain: bool = False
     transmit: bool = False
     calls: int = Field(6, ge=1, le=24)

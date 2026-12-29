@@ -41,6 +41,14 @@ def create_app(config=None):
         if request.url.hostname not in {"127.0.0.1", "localhost"}:
             return JSONResponse({"detail": "Local use only"}, 403)
         headers = request.headers
+        length = headers.get("content-length", "0")
+        if (
+            "transfer-encoding" in headers
+            or not length.isdigit()
+            or len(length) > 7
+            or int(length) > 65536
+        ):
+            return JSONResponse({"detail": "Request too large"}, 413)
         if headers.get("sec-fetch-site", "same-origin") not in {"same-origin", "none"} or (
             headers.get("origin") and headers["origin"] != "http://" + headers["host"]
         ):
