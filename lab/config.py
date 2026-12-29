@@ -9,6 +9,7 @@ def number(name, default, low, high):
 
 @dataclass
 class Config:
+    demo: bool = field(default_factory=lambda: os.getenv("LAB_FIXTURE") == "1")
     root: Path = field(default_factory=lambda: Path(os.getenv("LAB_DATA", ".lab")))
     local: str = field(default_factory=lambda: os.getenv("LAB_LOOPBACK", "").rstrip("/"))
     workers: int = field(default_factory=lambda: number("WORKERS", 2, 1, 4))

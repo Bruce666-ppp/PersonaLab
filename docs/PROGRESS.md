@@ -16,3 +16,6 @@ Five editable scenarios and CRUD, explicit strategy actions, bounded selection f
 
 ## 05 · Execution and evaluation
 PASS 2 integration tests for multi-persona Chrome sessions, distinct strategy steps, real JPEG, HTML, JSON and PDF, restart, comparison, failure, timeout and cancellation. Initial Windows subprocess cleanup warnings prompted a guarded driver startup and draining aborted navigation. Rerun clean apart from third-party AnyIO deprecation. No calibrated UX score.
+
+## 06 · Product UI
+React with semantic controls and custom CSS, Chinese local UI, original inline vector portraits, persistent theme, server-backed forms, live polling, export, batch switcher, evidence and trend view. Explicit --demo launcher. PASS TypeScript, ESLint, Vite build and a full UI test with real replay and JSON download. Inspected 1440px light and 390px dark layouts. Screen captures stored outside the repository.

@@ -72,6 +72,7 @@ def create_app(config=None):
     async def health():
         return {
             "status": "ready",
+            "demo": cfg.demo,
             "version": VERSION,
             "loopback": cfg.local,
             "workers": cfg.workers,
