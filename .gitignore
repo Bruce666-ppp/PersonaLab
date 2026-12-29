@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PersonaLab local state and builds
+node_modules/
+dist/
+pages-dist/
+.lab/
+*.sqlite*
+*.db*
+*.zip
+*.webp
+*.jpg
+*.png
+*.pdf
+*.har
+*.pem
+*.key
+.env*
+!.env.example
+test-results/
+playwright-report/

@@ -1,0 +1,82 @@
+from typing import Annotated, Literal
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)]
+URL = Annotated[str, StringConstraints(min_length=8, max_length=1024)]
+Mode = Literal["DETERMINISTIC", "LOCAL_AI", "EXTERNAL_AI"]
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class Project(Input):
+    name: Name
+    url: URL
+
+
+class Persona(Input):
+    name: Name
+    age_range: Note = ""
+    literacy: Note = ""
+    goals: Note = ""
+    constraints: Note = ""
+    accessibility: Note = ""
+    knowledge: Note = ""
+    language: Name = "en-US"
+    strategy: Literal["direct", "careful", "keyboard", "quick", "inspect"] = "direct"
+    assumptions: Note = ""
+
+
+class Action(Input):
+    kind: Literal["click", "fill", "scroll", "key", "wait", "check", "inspect"]
+    target: Note = ""
+    value: Literal[
+        "",
+        "PersonaLab Test",
+        "Atlas",
+        "demo@example.invalid",
+        "Tab",
+        "Escape",
+        "ArrowDown",
+        "ArrowUp",
+    ] = ""
+
+
+class Condition(Input):
+    kind: Literal["text", "path", "visible", "title"]
+    value: Name
+
+
+class Task(Input):
+    project_id: Name
+    title: Name
+    description: Note = ""
+    url: URL
+    allowed_domain: Name
+    start: Condition | None = None
+    success: Condition
+    failure: Condition | None = None
+    expected: Note = ""
+    steps: list[Action] = Field(default_factory=list, max_length=24)
+    test_data: bool = False
+    max_steps: int = Field(12, ge=1, le=30)
+    duration: int = Field(45, ge=2, le=180)
+
+    @model_validator(mode="after")
+    def limits(self):
+        if len(self.steps) + 1 > self.max_steps:
+            raise ValueError("Step limit must include the initial visit")
+        return self
+
+
+class Launch(Input):
+    task_id: Name
+    persona_ids: list[Name] = Field(min_length=1, max_length=5)
+    mode: Mode = "DETERMINISTIC"
+    repeats: int = Field(1, ge=1, le=5)
+    screenshots: bool = True
+    trace: bool = False
+    transmit: bool = False
+    calls: int = Field(6, ge=1, le=24)
