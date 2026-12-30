@@ -4,3 +4,6 @@ Read the last dated phase for current state and remaining validation. Continue f
 
 ## Phase 00 · Audit existing workspace and preserve V1
 Clean starting tree. Existing SQLite JSON snapshots, FastAPI queue, React client, Playwright gate, HTML/PDF/JSON exports and manual main-only Pages workflow verified in source. V1 CI passed 47 Python and 2 Vitest cases. Planner can only reorder authorized steps. Windows launcher was untracked and machine-specific. Start with entry points, then goal-driven exploration.
+
+## Phase 01 · Separate Windows workspace launch and public interactive simulation
+Windows start, repeated start and graceful stop tested. Browser test passed after fixing mobile navigation. Verified target 404 and no existing Pages. Published four scanned static files only (6b24fc8), GitHub automatically started Pages build. Verify live links and About. Next implement research workspace.

@@ -1,5 +1,7 @@
 # PersonaLab — AI UX Testing Agent
 
+[Live Website](https://bruce666-ppp.github.io/PersonaLab/) · [Interactive Demo](https://bruce666-ppp.github.io/PersonaLab/#demo) · [Local Workspace](http://127.0.0.1:8000) · [Quick Start](#quick-start) · [Screenshots](USER_GUIDE.md#screenshots)
+
 **Different minds. Better experiences.**
 
 An open-source, local-first AI usability testing platform that simulates diverse user personas, interacts with real websites, and generates evidence-based UX evaluation reports.
@@ -9,6 +11,8 @@ An open-source, local-first AI usability testing platform that simulates diverse
 **1.0.0-rc.1** is a prerelease for authorized, non-sensitive test surfaces. The local UI is in Chinese. The separate English product site contains labeled sample data. The application does not require a model, GPU, subscription or cloud account.
 
 ## Quick start
+
+On Windows double-click Setup-PersonaLab.bat once, then Start-PersonaLab.bat for daily use. Stop-PersonaLab.bat shuts down only this workspace.
 
 Use Python 3.12, Node 24 or a compatible newer Node release, npm and Git. While the PR is open, check out the development branch. For a checkout you already have, start at the virtual environment step.
 

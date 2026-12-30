@@ -466,3 +466,45 @@ footer {
     padding: 22px;
   }
 }
+
+#demo input,
+#demo select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #94a3b8;
+  margin: 6px 0 14px;
+}
+#demo .grid {
+  align-items: start;
+  gap: 28px;
+  margin-top: 32px;
+}
+#demo article {
+  background: #f1f5f9;
+  padding: 28px;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+#demo button {
+  cursor: pointer;
+}
+@media (max-width: 780px) {
+  #demo .grid {
+    display: block;
+  }
+  #demo article {
+    margin-top: 20px;
+  }
+  header nav {
+    display: flex !important;
+  }
+  header nav a:not(:last-child) {
+    display: none;
+  }
+  header .repo {
+    font-size: 12px;
+  }
+}

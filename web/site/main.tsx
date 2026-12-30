@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -130,7 +130,97 @@ function Demo() {
     </section>
   );
 }
+function Sandbox() {
+  const [i, choose] = useState(0),
+    [n, step] = useState(0);
+  const [url, setURL] = useState("https://example.org"),
+    [goal, setGoal] = useState("Find a walking trail");
+  const sample = scenarios[i],
+    actions = [
+      "Open the example page",
+      i === 1 ? "Inspect navigation labels" : "Look for a search field",
+      i === 2 ? "Reach the time limit" : "Review an example result",
+    ];
+  return (
+    <section id="demo" className="wrap section">
+      <span className="tag">INTERACTIVE DEMO · SIMULATED DATA</span>
+      <h2>Try a sample session.</h2>
+      <p>
+        This simulation never visits your site or calls AI. The outcome is a
+        scripted example for each persona.
+      </p>
+      <div className="grid">
+        <form
+          onChange={() => step(0)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            step(n === 3 ? 1 : n + 1);
+          }}
+        >
+          <label>
+            Example website
+            <input
+              required
+              type="url"
+              value={url}
+              onChange={(e) => setURL(e.target.value)}
+            />
+          </label>
+          <label>
+            Test objective
+            <input
+              required
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+            />
+          </label>
+          <label>
+            Persona
+            <select value={i} onChange={(e) => choose(+e.target.value)}>
+              {scenarios.map((s, j) => (
+                <option key={j} value={j}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="cta">
+            {!n
+              ? "Start simulation"
+              : n === 3
+                ? "Replay simulation"
+                : "Next step"}
+          </button>
+        </form>
+        <article aria-live="polite">
+          <b>
+            {sample.name} · Simulated timeline · {n}/3
+          </b>
+          <ol>
+            {actions.slice(0, n).map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ol>
+          {n === 3 && (
+            <>
+              <h3>Sample report · {i === 2 ? "Timeout" : "Completed"}</h3>
+              <p>
+                {goal} · {url}
+              </p>
+              <p>
+                {sample.note} Simulated time {sample.time}
+              </p>
+            </>
+          )}
+        </article>
+      </div>
+    </section>
+  );
+}
 function Site() {
+  useEffect(() => {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <>
       <header>
@@ -139,10 +229,10 @@ function Site() {
           <nav>
             <a href="#how">How it works</a>
             <a href="#privacy">Privacy</a>
-            <a href="#install">Install</a>
+            <a href="#install">Run locally</a>
           </nav>
           <a className="repo" href={repo}>
-            GitHub <ArrowUpRight size={16} />
+            View on GitHub <ArrowUpRight size={16} />
           </a>
         </div>
       </header>
@@ -151,7 +241,7 @@ function Site() {
           <div className="wrap grid">
             <div className="lead">
               <span className="tag">
-                <i /> OPEN SOURCE  /  AI UX TESTING AGENT
+                <i /> OPEN SOURCE / AI UX TESTING AGENT
               </span>
               <h1>
                 Different minds.
@@ -164,12 +254,12 @@ function Site() {
                 at a time.
               </p>
               <div className="buttons">
-                <a className="cta" href="#install">
+                <a className="cta" href="#demo">
                   <Terminal size={18} />
-                  Run locally
+                  Try Interactive Demo
                 </a>
-                <a href="#how">
-                  Explore the workflow <ArrowRight size={17} />
+                <a href="#install">
+                  Launch Workspace <ArrowRight size={17} />
                 </a>
               </div>
               <small>
@@ -182,6 +272,7 @@ function Site() {
             </div>
           </div>
         </div>
+        <Sandbox />
         <section id="how" className="wrap section">
           <span className="tag">THE WORKFLOW</span>
           <h2>From a question to a replayable test.</h2>
@@ -250,25 +341,27 @@ function Site() {
         <section className="wrap section install" id="install">
           <div>
             <span className="tag">QUICK START</span>
-            <h2>Try the offline trail guide.</h2>
+            <h2>Launch Workspace</h2>
             <p>
-              With Git and Docker Compose installed, run these commands and open{" "}
-              <code>http://127.0.0.1:8000</code>. Choose <b>运行本地示例</b> and
-              then <b>开始测试</b>. The local workspace is in Chinese.
+              Windows · Install Python 3.12 and Node.js 24. Clone the
+              development branch and run Setup-PersonaLab.bat once. Double-click
+              Start-PersonaLab.bat each day.
             </p>
             <p>
-              This site only shows sample data. The example starts a separate
-              local fixture and authorizes that exact loopback origin.
+              A public web page cannot launch a program on your computer. Once
+              the service is ready,{" "}
+              <a href="http://127.0.0.1:8000/">open your local workspace</a> and
+              choose New Test.
             </p>
-            <a href={repo + "#quick-start"}>
-              Native Python setup and troubleshooting <ArrowUpRight size={16} />
+            <a href={repo + "/tree/feature/persona-lab-v2#quick-start"}>
+              Setup guide
             </a>
           </div>
           <pre>
             <code>
-              {"git clone " +
+              {"git clone -b feature/persona-lab-v2 " +
                 repo +
-                ".git\ncd PersonaLab\ndocker compose --profile demo up --build demo"}
+                ".git\ncd PersonaLab\nSetup-PersonaLab.bat\nStart-PersonaLab.bat"}
             </code>
           </pre>
         </section>

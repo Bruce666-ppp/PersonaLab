@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
+import os
+import secrets
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
@@ -49,9 +51,15 @@ def create_app(config=None):
             or int(length) > 65536
         ):
             return JSONResponse({"detail": "Request too large"}, 413)
-        if headers.get("sec-fetch-site", "same-origin") not in {"same-origin", "none"} or (
-            headers.get("origin") and headers["origin"] != "http://" + headers["host"]
-        ):
+        landing = (
+            request.method == "GET"
+            and request.url.path == "/"
+            and headers.get("sec-fetch-dest") == "document"
+        )
+        if (
+            not landing
+            and headers.get("sec-fetch-site", "same-origin") not in {"same-origin", "none"}
+        ) or (headers.get("origin") and headers["origin"] != "http://" + headers["host"]):
             return JSONResponse({"detail": "Cross-origin request denied"}, 403)
         if request.method not in {"GET", "HEAD"} and headers.get("x-personalab") != "1":
             return JSONResponse({"detail": "Missing application header"}, 403)
@@ -123,6 +131,21 @@ def create_app(config=None):
         ):
             raise Blocked("Target and allowed domain must match project origin")
         return app.state.store.put("task", data.model_dump())
+
+    identity = os.environ.pop("LAB_INSTANCE", "")
+    stop_key = os.environ.pop("LAB_STOP", "")
+    if identity and stop_key:
+
+        @app.get("/api/desktop/identity")
+        async def desktop():
+            return {"instance": identity}
+
+        @app.post("/api/desktop/stop")
+        async def shutdown(request: Request):
+            if not secrets.compare_digest(request.headers.get("x-stop", ""), stop_key):
+                return JSONResponse({"detail": "Wrong instance"}, 403)
+            app.state.server.should_exit = True
+            return {"stopping": True}
 
     personas.routes(app)
     runs.routes(app)
