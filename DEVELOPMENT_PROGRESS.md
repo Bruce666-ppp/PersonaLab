@@ -13,3 +13,6 @@ Live Pages verified in Chromium including hash reload, edited sample and report.
 
 ## Phase 03 · Discover actions from live DOM and verify independent browser outcomes
 Six agent and adapter tests passed, including no-script real Chromium search, navigation, pause/resume, and injection fixture. Guided paths preserved. Open-ended runs require review. Pause takes effect between actions and counts against the time limit. Sensitive operations remain blocked. Next enrich persona assumptions.
+
+## Phase 04 · Extend persona profiles and strategy-aware action ranking
+Profile migration preserves existing values. Added editor, copy, JSON, deletion and keyword-based drafts. Two agent tests and TS passed. No behavioral inference from age. Next provider controls.

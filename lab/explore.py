@@ -52,6 +52,12 @@ def score(item, goal, person, focused):
         r"details|research|technical|about|documentation|info", label
     ):
         value += 6
+    if person.get("interaction") == "Keyboard" and focused:
+        value += 5
+    if person.get("exploration") == "Plain labels" and re.search(r"[A-Z]{3,}", item.target):
+        value -= 5
+    if person.get("pressure") == "High" and item.kind == "navigate":
+        value += 2
     return value
 
 

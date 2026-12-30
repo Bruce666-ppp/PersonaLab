@@ -27,6 +27,13 @@ class Persona(Input):
     language: Name = "en-US"
     strategy: Literal["direct", "careful", "keyboard", "quick", "inspect"] = "direct"
     assumptions: Note = ""
+    attention: Note = "Single goal"
+    pressure: Note = "Normal"
+    risk: Note = "Low"
+    exploration: Note = "Goal oriented"
+    interaction: Note = "Pointer"
+    familiarity: Note = "Unspecified"
+    motivation: Note = "Complete the objective"
 
 
 class Action(Input):

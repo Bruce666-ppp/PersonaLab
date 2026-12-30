@@ -1,3 +1,4 @@
+import Library from "./Library"
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -244,18 +245,8 @@ export default function Research() {
               {page === 1 && (
                 <Builder {...{ w, t, lang, busy, perform, open }} />
               )}
-              {page === 2 && (
-                <>
-                  <a href={classic}>Persona CRUD ↗</a>
-                  {w.personas.map((p) => (
-                    <section key={p.id} className="panel">
-                      <Avatar name={p.name} /> {p.name}
-                      <p>{p.assumptions}</p>
-                    </section>
-                  ))}
-                </>
-              )}
-              {(page === 3 || page === 4) &&
+              {page===2&&<Library {...{w,t,busy,perform}}/>}
+{(page === 3 || page === 4) &&
                 (!id
                   ? history(w.runs.filter((x) => active(x) === (page === 3)))
                   : row && (
@@ -291,7 +282,7 @@ export default function Research() {
     </div>
   );
 }
-type Props = {
+export type Props = {
   w: Workspace;
   t: Translate;
   busy: boolean;

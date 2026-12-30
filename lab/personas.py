@@ -41,7 +41,29 @@ DEFAULTS = [
 ]
 
 
+for profile, values in zip(
+    DEFAULTS,
+    [
+        ("Plain labels", "Step by step", "New", "Low"),
+        ("Familiar shortcuts", "Direct", "Frequent", "Normal"),
+        ("Shortest path", "Direct", "Regular", "High"),
+        ("Accessible names", "Keyboard", "Regular", "Normal"),
+        ("Precise terminology", "Inspect details", "Advanced", "Normal"),
+    ],
+):
+    profile.exploration, profile.interaction, profile.familiarity, profile.pressure = values
+    profile.motivation = profile.goals
+    profile.attention = profile.constraints or "Single goal"
+
+
 def seed(store):
+    defaults = {p.name: p for p in DEFAULTS}
+    for old in store.all("persona"):
+        if "attention" not in old:
+            store.put(
+                "persona",
+                {**defaults.get(old["name"], Persona(name=old["name"])).model_dump(), **old},
+            )
     if not store.all("meta"):
         for p in reversed(DEFAULTS):
             store.put("persona", p.model_dump())
@@ -60,7 +82,7 @@ def routes(app):
     @app.put("/api/personas/{id}")
     async def update(id: str, data: Persona):
         old = app.state.store.get("persona", id)
-        return app.state.store.put("persona", {**old, **data.model_dump()})
+        return app.state.store.put("persona", {**old, **data.model_dump(exclude_unset=True)})
 
     @app.post("/api/personas/{id}/copy")
     async def copy(id: str):
