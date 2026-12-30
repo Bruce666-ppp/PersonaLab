@@ -69,6 +69,11 @@ class Queue:
                 data.model_dump(exclude={"persona_ids"})
                 | {
                     "batch": batch,
+                    "model_name": {
+                        "DETERMINISTIC": "Rules",
+                        "LOCAL_AI": self.cfg.ollama,
+                        "EXTERNAL_AI": self.cfg.model,
+                    }[data.mode],
                     "repeat": i + 1,
                     "project_id": task["project_id"],
                     "task": task,

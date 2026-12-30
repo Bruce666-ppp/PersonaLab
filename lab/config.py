@@ -22,6 +22,10 @@ class Config:
     key: str = field(default_factory=lambda: os.getenv("LAB_API_KEY", ""), repr=False)
     budget: int = field(default_factory=lambda: number("API_CALLS", 0, 0, 100))
 
+    tokens: int = 160
+    timeout: int = 15
+    temperature: float = 0
+
     @property
     def external(self):
         return bool(

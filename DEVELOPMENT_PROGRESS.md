@@ -16,3 +16,6 @@ Six agent and adapter tests passed, including no-script real Chromium search, na
 
 ## Phase 04 · Extend persona profiles and strategy-aware action ranking
 Profile migration preserves existing values. Added editor, copy, JSON, deletion and keyword-based drafts. Two agent tests and TS passed. No behavioral inference from age. Next provider controls.
+
+## Phase 05 · Configure bounded local and compatible providers in memory
+Three provider protocol tests passed, including one-call cloud budget, malformed output and vision gating. Real model unavailable. No download or paid request. Next attach behavioral evidence.

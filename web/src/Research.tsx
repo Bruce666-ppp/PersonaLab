@@ -1,4 +1,5 @@
-import Library from "./Library"
+import Providers from "./Providers";
+import Library from "./Library";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -50,7 +51,8 @@ export default function Research() {
   ];
   const status = (v: string) =>
     ({
-      review:t("Needs review","待复核","待複核"), success: t("Verified", "已验证", "已驗證"),
+      review: t("Needs review", "待复核", "待複核"),
+      success: t("Verified", "已验证", "已驗證"),
       failed: t("Failed", "失败", "失敗"),
       timeout: t("Timed out", "超时", "逾時"),
       running: t("Running", "执行中", "執行中"),
@@ -245,8 +247,8 @@ export default function Research() {
               {page === 1 && (
                 <Builder {...{ w, t, lang, busy, perform, open }} />
               )}
-              {page===2&&<Library {...{w,t,busy,perform}}/>}
-{(page === 3 || page === 4) &&
+              {page === 2 && <Library {...{ w, t, busy, perform }} />}
+              {(page === 3 || page === 4) &&
                 (!id
                   ? history(w.runs.filter((x) => active(x) === (page === 3)))
                   : row && (
@@ -270,11 +272,7 @@ export default function Research() {
                         />
                       </>
                     ))}
-              {page === 5 && (
-                <section className="panel">
-                  Ollama · {w.health.ollama || "—"} · API {w.health.budget}
-                </section>
-              )}
+              {page === 5 && <Providers {...{ t, perform, busy }} />}
             </>
           )}
         </div>

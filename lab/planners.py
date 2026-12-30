@@ -103,7 +103,10 @@ class Model:
                     "stream": False,
                     "messages": messages,
                     "format": Decision.model_json_schema(),
-                    "options": {"temperature": 0, "num_predict": 96},
+                    "options": {
+                        "temperature": self.cfg.temperature,
+                        "num_predict": self.cfg.tokens,
+                    },
                 },
             )
         else:
@@ -114,7 +117,8 @@ class Model:
                 json={
                     "model": self.cfg.model,
                     "messages": messages,
-                    "max_tokens": 96,
+                    "max_tokens": self.cfg.tokens,
+                    "temperature": self.cfg.temperature,
                     "response_format": {"type": "json_object"},
                 },
             )
@@ -146,7 +150,9 @@ class Model:
         }
         user = {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}
         messages = [{"role": "system", "content": SYSTEM}, user]
-        async with httpx.AsyncClient(timeout=12, trust_env=False, follow_redirects=False) as client:
+        async with httpx.AsyncClient(
+            timeout=self.cfg.timeout, trust_env=False, follow_redirects=False
+        ) as client:
             if self.local and self.cfg.vision:
                 if not self.vision_checked:
                     try:
@@ -170,7 +176,7 @@ class Model:
                     raise Blocked("Per-run model call limit reached")
                 self.run["calls_used"] += 1
                 try:
-                    raw = await asyncio.wait_for(self.request(client, messages), 15)
+                    raw = await asyncio.wait_for(self.request(client, messages), self.cfg.timeout)
                     result = Decision.model_validate_json(raw)
                     if result.index < len(actions):
                         return result.index, "Model selection · " + result.basis

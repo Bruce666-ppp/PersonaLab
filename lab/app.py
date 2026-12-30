@@ -15,7 +15,7 @@ from .models import Project, Task
 from .policy import Blocked, origin
 from .store import Store
 from . import personas
-from . import runs
+from . import runs, providers
 from .queue import Queue
 from .network import safe_path
 
@@ -149,6 +149,7 @@ def create_app(config=None):
 
     personas.routes(app)
     runs.routes(app)
+    providers.routes(app, cfg)
     dist = Path(__file__).resolve().parents[1] / "web" / "dist"
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True))
