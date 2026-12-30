@@ -29,6 +29,8 @@ class Agent:
         }.get(self.strategy)
         self.retried = False
         self.observed = {}
+        self.gate = asyncio.Event()
+        self.gate.set()
 
     async def observe(self):
         return await self.browser.observe()
@@ -107,6 +109,7 @@ class Agent:
         ) as self.browser:
             obs = None
             for i in range(self.task.max_steps):
+                await self.gate.wait()
                 self.observed = {}
                 reason = "Open target"
                 action = None
@@ -129,12 +132,15 @@ class Agent:
                 result = "ok"
                 obs = None
                 try:
+                    await self.gate.wait()
                     await self.act(action)
                     obs = await self.observe()
                     success = await self.verify(i == 0)
                     if success:
                         result = "verified"
-                    elif not self.remaining and not self.probe:
+                    elif (
+                        self.task.exploration == "guided" and not self.remaining and not self.probe
+                    ):
                         # Permit asynchronous rendering without modifying the task.
                         for _ in range(4):
                             await asyncio.sleep(0.2)
@@ -199,4 +205,9 @@ class Agent:
                     raise Blocked(error)
                 if success:
                     return
+                if action and action.kind in ("finish", "blocker"):
+                    break
+            if not self.task.success:
+                self.run["review_required"] = True
+                return
             raise Blocked("Step limit reached")

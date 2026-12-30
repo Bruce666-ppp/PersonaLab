@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from playwright.async_api import Error
 
 from .agent import Agent
+from .explore import Explorer
 from .planners import explain_local
 from .evaluation import evaluate, summary, ACTIVE
 from .policy import Blocked, origin
@@ -19,6 +20,7 @@ class Queue:
     def __init__(self, cfg, store):
         self.cfg, self.store = cfg, store
         self.jobs = {}
+        self.control = {}
         self.slots = asyncio.Semaphore(cfg.workers)
         self.pdf_lock = asyncio.Semaphore(1)
         for r in store.all("run"):
@@ -100,6 +102,10 @@ class Queue:
             r.update(status="running", started=now())
             start = monotonic()
 
+            gate = asyncio.Event()
+            gate.set()
+            self.control[r["id"]] = (gate, r)
+
             def save():
                 r["elapsed_ms"] = round((monotonic() - start) * 1000)
                 if r["steps"] and (name := r["steps"][-1]["screenshot"]):
@@ -115,7 +121,12 @@ class Queue:
                 if r["persona"]["strategy"] == "quick":
                     duration = max(2, duration / 2)
                 async with asyncio.timeout(duration):
-                    await Agent(self.cfg, r, save, self.spend).execute(self.folder(r))
+                    cls = Explorer if r["task"].get("exploration") == "autonomous" else Agent
+                    agent = cls(self.cfg, r, save, self.spend)
+                    agent.gate = gate
+                    await agent.execute(self.folder(r))
+                    if r.get("review_required"):
+                        status = "review"
             except asyncio.CancelledError:
                 status, error = "cancelled", "Stopped by operator"
             except TimeoutError:
@@ -142,11 +153,23 @@ class Queue:
                         r["review_error"] = str(e)
                     except Exception:
                         r["review_error"] = "No validated local explanation available"
+                self.control.pop(r["id"], None)
                 self.finish(r, status, error)
+
+    def toggle(self, id, paused):
+        if id not in self.control:
+            raise HTTPException(409, "Run is not active")
+        gate, r = self.control[id]
+        if paused:
+            gate.clear()
+        else:
+            gate.set()
+        r["status"] = "paused" if paused else "running"
+        return summary(self.store.put("run", r))
 
     def cancel(self, id):
         r = self.store.get("run", id)
-        if id in self.jobs and r["status"] in {"running", "queued"}:
+        if id in self.jobs and r["status"] in {"running", "queued", "paused"}:
             self.jobs[id].cancel()
             if r["status"] == "queued":
                 self.finish(r, "cancelled", "Cancelled before start")

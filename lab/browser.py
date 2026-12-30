@@ -18,7 +18,9 @@ SNAPSHOT = """() => {
    if(e.matches('button,input:not([type=hidden]),textarea,select,[role="button"]') && !label(e) && !e.hasAttribute('aria-labelledby')) warnings.push('Check control name at node '+i)
  }
  return {title:document.title.slice(0,160), text:(document.body?.innerText||'').slice(0,2400),
-    focus:nodes.indexOf(document.activeElement),
+    focus:nodes.indexOf(document.activeElement), scroll:Math.round(scrollY),
+    dialog:!!document.querySelector('dialog[open],[role=dialog]'),
+    invalid:document.querySelectorAll('[aria-invalid=true],:user-invalid').length,
     nodes:nodes.map(e=>[e.localName,label(e)]),warnings:warnings.slice(0,20)}
 }"""
 
@@ -122,16 +124,17 @@ class Browser:
         (self.folder / name).write_bytes(raw)
         return name
 
-    async def act(self, action, authorized=False):
+    async def act(self, action, authorized=False, node=None):
         self.check_scope()
         kind, target, value = action.kind, action.target, action.value
-        if kind in {"click", "fill"}:
-            loc = self.locator(target)
-            await loc.wait_for(state="visible", timeout=1200)
-            # Keep the validated node handle through dispatch. A selector can be retargeted.
-            node = await loc.element_handle(timeout=1200)
-            if not node or await loc.count() != 1:
-                raise Blocked("Choose a unique visible control")
+        if kind in {"click", "fill", "select", "navigate"}:
+            if node is None:
+                loc = self.locator(target)
+                await loc.wait_for(state="visible", timeout=1200)
+                # Keep the validated node handle through dispatch. A selector can be retargeted.
+                node = await loc.element_handle(timeout=1200)
+                if not node or await loc.count() != 1:
+                    raise Blocked("Choose a unique visible control")
             info = await node.evaluate("""e=>{
               const b=e.closest('button,a,input,textarea,[role=button]')||e
               return {tag:b.localName,type:b.type||'', href:b.href||'',form:!!b.form,
@@ -140,7 +143,11 @@ class Browser:
             }""")
             if info["danger"] or RISK.search(info["label"] + " " + target):
                 raise Blocked("Risky control blocked")
-            if kind == "fill":
+            if kind == "select":
+                if info["tag"] != "select" or info["form"] or RISK.search(value):
+                    raise Blocked("Unsafe selection")
+                await node.select_option(label=value)
+            elif kind == "fill":
                 if (
                     not authorized
                     or value not in {"Atlas", "PersonaLab Test", "demo@example.invalid"}
@@ -221,7 +228,7 @@ async def session(cfg, task, folder, shots=True, trace=False, language="en-US"):
                 accept_downloads=False,
                 service_workers="block",
                 locale=language,
-                viewport={"width": 1280, "height": 800},
+                viewport=dict(zip(("width", "height"), map(int, task.viewport.split("x")))),
             )
             await ctx.route("**/*", gate.handle)
             await ctx.route_web_socket("**/*", lambda ws: ws.close())

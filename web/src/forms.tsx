@@ -506,7 +506,7 @@ export function LaunchForm({
         <h3>{task.title}</h3>
         <small>{task.url}</small>
         <p>
-          {kinds[task.success.kind as keyof typeof kinds]}「{task.success.value}
+          {kinds[task.success?.kind as keyof typeof kinds]}「{task.success?.value}
           」 · 最多 {task.max_steps} 步 · {task.duration} 秒
         </p>
         <details>

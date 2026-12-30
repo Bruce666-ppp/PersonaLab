@@ -287,7 +287,7 @@ export function Session({ id, w, open, back, retry, onChange, fail }: Props) {
             <h2>测试配置</h2>
             <p>{r.task.description}</p>
             <p>
-              成功条件 · {r.task.success.kind} / {r.task.success.value}
+              成功条件 · {r.task.success?.kind} / {r.task.success?.value}
             </p>
             <p>
               {strategies[r.persona.strategy]} · {r.persona.assumptions}

@@ -28,6 +28,14 @@ def routes(app):
     async def detail(id: str):
         return app.state.store.get("run", id)
 
+    @app.post("/api/runs/{id}/pause")
+    async def pause(id: str):
+        return app.state.queue.toggle(id, True)
+
+    @app.post("/api/runs/{id}/resume")
+    async def resume(id: str):
+        return app.state.queue.toggle(id, False)
+
     @app.post("/api/runs/{id}/cancel")
     async def cancel(id: str):
         return app.state.queue.cancel(id)

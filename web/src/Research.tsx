@@ -49,7 +49,7 @@ export default function Research() {
   ];
   const status = (v: string) =>
     ({
-      success: t("Verified", "已验证", "已驗證"),
+      review:t("Needs review","待复核","待複核"), success: t("Verified", "已验证", "已驗證"),
       failed: t("Failed", "失败", "失敗"),
       timeout: t("Timed out", "超时", "逾時"),
       running: t("Running", "执行中", "執行中"),

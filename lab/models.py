@@ -56,7 +56,10 @@ class Task(Input):
     url: URL
     allowed_domain: Name
     start: Condition | None = None
-    success: Condition
+    exploration: Literal["guided", "autonomous"] = "guided"
+    viewport: Literal["1280x800", "390x844", "1440x900"] = "1280x800"
+    language: Literal["en", "zh-CN", "zh-TW"] = "en"
+    success: Condition | None = None
     failure: Condition | None = None
     expected: Note = ""
     steps: list[Action] = Field(default_factory=list, max_length=24)
@@ -66,6 +69,10 @@ class Task(Input):
 
     @model_validator(mode="after")
     def limits(self):
+        if self.exploration == "guided" and not self.success:
+            raise ValueError("Guided tests require an observable success condition")
+        if self.exploration == "autonomous" and (self.steps or not self.description):
+            raise ValueError("Supply a goal without a script")
         for action in self.steps:
             if action.kind == "fill" and (
                 not self.test_data

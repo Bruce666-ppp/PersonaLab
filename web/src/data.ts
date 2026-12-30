@@ -29,7 +29,7 @@ export type Task = {
   allowed_domain: string;
   steps: Action[];
   start: Condition | null;
-  success: Condition;
+  success: Condition|null;
   failure: Condition | null;
   expected: string;
   test_data: boolean;

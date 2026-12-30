@@ -274,7 +274,7 @@ export default function App() {
             <small>{t.url}</small>
             <p>{t.description || "访问页面并验证成功条件"}</p>
             <div className="well">
-              目标 · {t.success.kind} / {t.success.value}
+              目标 · {t.success?.kind} / {t.success?.value}
             </div>
             <button className="primary" onClick={() => start(t)}>
               <Play />

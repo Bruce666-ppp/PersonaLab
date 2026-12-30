@@ -2,7 +2,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 
-ACTIVE = {"queued", "running", "cancelling"}
+ACTIVE = {"queued", "running", "paused", "cancelling"}
 LIMITATIONS = [
     "Personas encode editable assumptions. Validate behavioral hypotheses with people.",
     "The runner checks browser facts. Automated DOM warnings do not establish WCAG compliance.",

@@ -10,3 +10,6 @@ Windows start, repeated start and graceful stop tested. Browser test passed afte
 
 ## Phase 02 · Add trilingual research workspace and retain classic editor
 Live Pages verified in Chromium including hash reload, edited sample and report. About updated. TypeScript passed for six-section shell and session polling. New controls require the following agent, settings and export phases. Classic preserved at /?classic.
+
+## Phase 03 · Discover actions from live DOM and verify independent browser outcomes
+Six agent and adapter tests passed, including no-script real Chromium search, navigation, pause/resume, and injection fixture. Guided paths preserved. Open-ended runs require review. Pause takes effect between actions and counts against the time limit. Sensitive operations remain blocked. Next enrich persona assumptions.
