@@ -34,3 +34,6 @@ First full pass had four failures. Fixed legacy default viewport and accessible 
 
 ## Phase 10 · Document Windows workflows, evidence boundaries and V2 alpha limits
 MIT retained. Windows service verified again from an independent local HTTP client, 200, version 2.0.0-alpha.1. Ollama unavailable. Static site built and verified. V2 Docker and cloud inference not run. Next review commits and publish development branch only.
+
+## Phase 11 · Record delivery checks for isolated preview branch
+Available preview 2.0.0-alpha.1. Pytest 52/52, Vitest 2/2, Windows startup and static Pages verified. Prior 20 commits passed local artifact and credential scan. Recheck final tree before pushing. No main merge or release. Resume with Start-PersonaLab.bat and see USER_GUIDE.md. Remaining work requires a real model, broader localization and human review of exploratory results.
