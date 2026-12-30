@@ -17,6 +17,10 @@ def test_live_discovery_pause_and_resume(tmp_path, site):
         assert r["status"] == "success", (r["error"], [x["target"] for x in r["steps"]])
         assert [s["action"] for s in r["steps"]] == ["visit", "fill", "click", "navigate"]
         assert all(s["screenshot"] for s in r["steps"])
+        assert c.get(url + "/study.json").json()["runs"] == [r]
+        assert "data:image/jpeg" in c.get(url + "/study.html").text
+        assert "Persona" in c.get(url + "/study.csv").text
+        assert c.get(url + "/study.pdf").content.startswith(b"%PDF")
 
 
 def test_unverified_dangerous_page(tmp_path, site):

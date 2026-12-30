@@ -6,6 +6,7 @@ from playwright.async_api import Error
 
 from .evaluation import compare, summary, ACTIVE
 from .models import Launch
+from . import study
 from .reports import render, pdf
 
 
@@ -62,6 +63,10 @@ def routes(app):
     async def purge(id: str):
         app.state.queue.purge(ready(id))
         return {"expired": True}
+
+    @app.get("/api/runs/{id}/study.{fmt}")
+    async def batch(id: str, fmt: str):
+        return await study.export(app.state.queue, ready(id), fmt)
 
     @app.get("/api/runs/{id}/report.{fmt}")
     async def export(id: str, fmt: str):

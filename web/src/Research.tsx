@@ -576,7 +576,7 @@ function Study({
         </div>
       ) : (
         <div className="flex">
-          {["html", "json", "csv", "pdf"].map((f) => (
+          {w.runs.some(x=>x.batch===r.batch&&active(x))?t("Waiting for batch","等待其他画像","等待其他人物"):["html", "json", "csv", "pdf"].map((f) => (
             <a className="button" key={f} href={"/api/" + base + "study." + f}>
               {f.toUpperCase()}
             </a>
@@ -603,6 +603,7 @@ function Study({
         </div>
       )}
       {r.error && <p role="alert">{r.error}</p>}
+      {!active(r)&&<div className="panel card"><h2>{t("Persona comparison","画像对比","人物比較")}</h2>{w.runs.filter(x=>x.batch===r.batch).map(x=><div key={x.id} className="flex"><b>{x.persona_name}</b><span>{status(x.status)} · {seconds(x.elapsed_ms)} · {x.step_count} {t("steps","步","步")} · {x.metrics.errors??"—"} {t("errors","错误","錯誤")}</span></div>)}<small>AI-generated personas and simulated behavior are not substitutes for empirical human-subject usability research.</small></div>}
       <div className="study">
         <div>
           <h2>{t("Step captures", "步骤截图", "步驟截圖")}</h2>

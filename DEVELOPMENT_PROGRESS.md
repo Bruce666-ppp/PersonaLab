@@ -22,3 +22,6 @@ Three provider protocol tests passed, including one-call cloud budget, malformed
 
 ## Phase 06 · Link findings and behavioral measures to observed browser events
 Added repeated attempts, backtracks, invalid field counts and paths. Optional typed simulated comments kept separate. Four protocol tests passed. Next batch reports.
+
+## Phase 07 · Export comparative studies and evidence in four formats
+Two Chromium tests passed including HTML, PDF, CSV and JSON assertions. Added a manual three-site validation driver. Next run it with real pages and rules only.
