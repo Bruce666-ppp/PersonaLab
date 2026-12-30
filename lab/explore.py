@@ -5,7 +5,7 @@ import re
 from typing import Literal
 from playwright.async_api import Error
 from .agent import Agent
-from .browser import clean
+from .browser import clean, NAVIGATION
 from .models import Input, Action
 from .network import RISK, safe_path
 from .policy import Blocked, origin
@@ -34,7 +34,26 @@ def score(item, goal, person, focused):
     tokens = set(re.findall(r"[a-z0-9]{2,}|[\u3400-\u9fff]", goal.lower())) - set(
         "the and find for with from open related understand its within".split()
     )
+    synonyms = {
+        "明天": "tomorrow",
+        "今天": "today",
+        "下午": "afternoon",
+        "藝術": "art",
+        "艺术": "art",
+        "設計": "design",
+        "设计": "design",
+        "探索": "explore",
+        "活動": "activity",
+        "活動類型": "category",
+        "研究": "research",
+        "專案": "project",
+        "展覽": "exhibition",
+        "音樂": "music",
+    }
     value = sum(6 for word in tokens if word in label)
+    value += sum(9 for k, v in synonyms.items() if k in label and v in tokens)
+    if item.kind == "select" and not value:
+        value -= 10
     if item.kind == "fill":
         value += 14
     if re.search(r"search|搜索|搜尋", label):
@@ -91,7 +110,7 @@ class Explorer(Agent):
                         if x and not RISK.search(x) and clean(x) == x
                     ]
                 elif re.search(
-                    r"\b(search|find|next|back|previous|open|close|menu|filter|show|view|more|details|learn|explore|retry|expand|help|read|see)\b|搜索|下一页|返回|查看|菜单|更多|展开|重试",
+                    NAVIGATION,
                     label,
                     re.I,
                 ):
@@ -119,6 +138,18 @@ class Explorer(Agent):
         if not hasattr(self, "attempts"):
             self.attempts = set()
         options = await self.menu()
+        if self.run["mode"] == "DETERMINISTIC":
+            visited = {s["dom"]["url"] for s in self.run["steps"] if s.get("dom")}
+            options = [
+                o
+                for o in options
+                if o[0] >= 0
+                and o[3]["href"] not in visited
+                and not any(
+                    s["target"] == o[1].target and s["action"] == o[1].kind
+                    for s in self.run["steps"]
+                )
+            ]
         extras = [
             Option(kind="scroll"),
             Option(kind="wait"),

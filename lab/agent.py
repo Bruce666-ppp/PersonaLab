@@ -84,6 +84,7 @@ class Agent:
                 "target": (action.target or action.value)
                 if action
                 else self.task.url.split("?")[0],
+                "selection": action.value if action and action.kind == "select" else "",
                 "reason": reason,
                 "timestamp": now(),
                 "result": result,

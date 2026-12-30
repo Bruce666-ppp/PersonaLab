@@ -25,3 +25,6 @@ Added repeated attempts, backtracks, invalid field counts and paths. Optional ty
 
 ## Phase 07 · Export comparative studies and evidence in four formats
 Two Chromium tests passed including HTML, PDF, CSV and JSON assertions. Added a manual three-site validation driver. Next run it with real pages and rules only.
+
+## Phase 08 · Validate three public sites and reduce redundant navigation
+Three personas per site, six observations per final run, 54 local captures. Rule-based only. HK Explorer reached tomorrow, art and design controls after fixing visible label matching. Budget and availability unverified. KneeUp reached Research Lab. Wan reached project pages. No human comprehension or AI completion claim. Nine end states require review. All attempts retained locally. Next run QA.

@@ -11,7 +11,7 @@ from playwright.async_api import Error
 from .policy import Blocked, origin, public
 
 RISK = re.compile(
-    r"(?:pay(?:ment)?|checkout|purchase|order|buy|transfer|delete|remove|logout|sign[\s_-]*(?:up|in|out)|log[\s_-]*in|subscribe|post[\s_-]*comment|publish|submit|register|send|download|upload|confirm|save|password|token|auth|secret|api[_-]?key|credential|sessionid|billing|message|comment|reset|destroy|unsubscribe|donate|charge|invite|cancel[\s_-]*order|add.to.cart|revoke|disable|approve|accept|reject|commit|create.account|book.now|place.order|支付|付款|购买|转账|发送|提交|发布|登录|注册|删除|注销|下载|上传|评论|确认|订阅|下单|保存|密码)",
+    r"(?:pay(?:ment)?|checkout|purchase|order|buy|transfer|delete|remove|logout|sign[\s_-]*(?:up|in|out)|log[\s_-]*in|subscribe|post[\s_-]*comment|publish|submit|register|send|download|upload|confirm|save|password|token|auth|secret|api[_-]?key|credential|sessionid|billing|message|comment|reset|destroy|unsubscribe|donate|charge|invite|cancel[\s_-]*order|add.to.cart|revoke|disable|approve|accept|reject|commit|create.account|book.now|place.order|購買|轉帳|傳送|發送|發佈|發布|登入|註冊|刪除|登出|下載|上傳|評論|確認|訂閱|下單|儲存|密碼|支付|付款|购买|转账|发送|提交|发布|登录|注册|删除|注销|下载|上传|评论|确认|订阅|下单|保存|密码)",
     re.I,
 )
 CSP = (

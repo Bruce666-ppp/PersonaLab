@@ -6,6 +6,8 @@ from playwright.async_api import async_playwright, Error, TimeoutError as Captur
 from .network import Gate, RISK, safe_path
 from .policy import Blocked, origin
 
+NAVIGATION = r"\b(search|find|next|back|previous|open|close|menu|filter|show|view|more|details|learn|explore|retry|expand|help|read|see)\b|搜索|下一页|返回|查看|菜单|更多|展开|重试|搜尋|探索|下一頁|選單|展開|重試|^(?:今天|明天|週末|周末|上午|下午|藝術展|艺术展|設計|设计|音樂|音楽|電影|博物館|展覽|工作坊)$"
+
 SNAPSHOT = """() => {
  const visible=e=>e.getClientRects().length && getComputedStyle(e).visibility==='visible'
  const nodes=[...document.querySelectorAll('a,button,input,textarea,select,[role="button"],img,h1,h2,h3')].filter(visible).slice(0,80)
@@ -137,7 +139,7 @@ class Browser:
                     raise Blocked("Choose a unique visible control")
             info = await node.evaluate("""e=>{
               const b=e.closest('button,a,input,textarea,[role=button]')||e
-              return {tag:b.localName,type:b.type||'', href:b.href||'',form:!!b.form,
+              return {visibleLabel:(b.innerText||b.getAttribute('aria-label')||'').trim(),tag:b.localName,type:b.type||'', href:b.href||'',form:!!b.form,
                 danger:b.hasAttribute('download')||!!b.target||!!b.closest('[contenteditable]'),
                 label:[b.innerText,b.id,b.name,b.className,b.getAttribute('aria-label'),b.placeholder,b.autocomplete,b.getAttribute('onclick')].join(' ').slice(0,2000)}
             }""")
@@ -165,8 +167,8 @@ class Browser:
                     info["tag"] != "button"
                     or (info["form"] and info["type"] != "button")
                     or not re.search(
-                        r"\b(search|find|next|back|previous|open|close|menu|filter|show|view|more|details|learn|explore|retry|expand|help|read|see)\b|搜索|下一页|返回|查看|菜单|更多|展开|重试",
-                        info["label"],
+                        NAVIGATION,
+                        info["visibleLabel"],
                         re.I,
                     )
                 ):
@@ -228,7 +230,12 @@ async def session(cfg, task, folder, shots=True, trace=False, language="en-US"):
                 accept_downloads=False,
                 service_workers="block",
                 locale=language,
-                viewport=dict(zip(("width", "height"), map(int, task.viewport.split("x")))),
+                viewport=dict(
+                    zip(
+                        ("width", "height"),
+                        map(int, getattr(task, "viewport", "1280x800").split("x")),
+                    )
+                ),
             )
             await ctx.route("**/*", gate.handle)
             await ctx.route_web_socket("**/*", lambda ws: ws.close())
