@@ -25,3 +25,9 @@ Built the static Vite site under /PersonaLab/ with labeled sample data and no AP
 
 ## 08 · Open source and release preparation
 Retained the original MIT license. Added bilingual setup, security, contribution, changelog, environment examples, verification and handoff docs. Added Compose and a vendored Playwright seccomp profile, CI and a main-only manual Pages workflow. Hardened the control port guard and condition precedence. Verified CLI startup, graceful shutdown and four persisted no-model sessions after restarting. PASS 45 Python cases, 2 Vitest cases, both linters, format and types, clean npm ci builds, schema checks for Compose and both workflows, and internal documentation links. Live models, Docker execution and public Pages NOT RUN. Candidate only. No release or merge.
+
+## Follow-up · Deployment verification
+
+The [first remote CI run](https://github.com/Bruce666-ppp/PersonaLab/actions/runs/52534765792) passed on Windows and Ubuntu, including 45 pytest cases, 2 Vitest cases, both builds and both Compose configuration checks. Added a Linux image build and a standard-library smoke client to exercise a new demo workspace with no credentials. It checks real Chromium interactions, observable success, four evidence images, zero model calls and three export formats. See the latest PR checks for the container result.
+
+The first native smoke attempt caught a missing initial screenshot. Added a single bounded capture retry and per-step warnings for incomplete evidence. Repeated the unchanged four-image check on a fresh workspace. PASS · deployment client on native demo, 47 local Python cases and Ruff.

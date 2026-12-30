@@ -63,9 +63,18 @@ class Agent:
     async def record(self, action, reason, obs, result, error, elapsed):
         step_id = len(self.run["steps"]) + 1
         shot = None
-        if obs:
-            with suppress(Error, Blocked):
+        capture_error = ""
+        if obs and self.run["screenshots"]:
+            try:
                 shot = await self.browser.capture(step_id)
+                if not shot:
+                    capture_error = "Screenshot exceeded the 600 KB limit"
+            except LocatorTimeout:
+                capture_error = "Screenshot timed out after two attempts"
+            except (Blocked, Error):
+                capture_error = "Browser could not capture a stable in-scope image"
+            except OSError:
+                capture_error = "Screenshot could not be stored"
         self.run["steps"].append(
             {
                 "id": step_id,
@@ -79,6 +88,7 @@ class Agent:
                 "checks": self.observed,
                 "error": error,
                 "screenshot": shot,
+                "capture_error": capture_error,
                 "source": "Playwright DOM" if obs else "Runner",
                 "dom": obs,
                 "elapsed_ms": round(elapsed * 1000),

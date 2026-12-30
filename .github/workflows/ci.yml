@@ -38,10 +38,17 @@ jobs:
       - run: python -m pytest -q
   compose:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: docker compose config --quiet
       - run: docker compose --profile demo config --quiet
+      - name: Build local image and start isolated demo
+        run: docker compose --profile demo up --build --wait --wait-timeout 150 demo
+      - name: Check browser, evidence and exports inside Compose
+        run: python3 tests/compose_smoke.py
+      - name: Stop the demo
+        if: always()
+        run: docker compose --profile demo stop

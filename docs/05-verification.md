@@ -23,17 +23,20 @@ Windows x64, Python 3.12.16, Playwright 1.66.0 with its Chromium headless shell,
 
 |Local release check|Result|
 |---|---|
-|Python suite|PASS · 45 cases with the matched Chromium headless shell|
+|Python suite|PASS · 47 cases with the matched Chromium headless shell|
 |Vitest|PASS · 2 cases|
 |TypeScript, ESLint, Ruff and formatting|PASS|
 |Production bundles|PASS · local application and static product tour|
 |Compose and both GitHub workflow files|PASS · YAML and JSON Schema checks only|
 |CLI demonstration|PASS · 4 successful real browser runs across 2 personas, 0 inference calls, 4 steps for the direct path and 5 for the inspection path|
+|Deployment smoke client against an empty native demo|PASS · checked 4 JPEGs in the HTML report and parsed JSON and PDF responses|
 |Live provider, Docker daemon, remote Pages and physical GPU-free host|NOT RUN|
 
 Build both clients before running the Python suite. Run the exact commands in [CONTRIBUTING](../CONTRIBUTING.md). The final pre-release test pass used the bundled Chromium after a first pass on an installed Chrome channel. A timing-dependent test initially failed to produce a retry. Its fixture now waits for a persisted failed observation before returning a result. No assertion was relaxed. Startup cancellation now drains the in-flight Playwright process and navigation.
 
 Screens at 1440 px, 390 px and 375 px were inspected locally. Set LAB_TEST_PREVIEWS to a private directory outside the checkout to produce your own inspection captures. No screenshot, browser profile, report archive or test database belongs in the repository.
+
+The initial deployment smoke run reached the task goal with only three of four screenshots. The engine now retries a screenshot timeout once without replaying the action. A missing image after both attempts produces an evidence warning tied to the affected step. The original four-image assertion passed on a fresh run. Two regression cases cover successful recovery and the warning path. For Docker results, see the Compose job on the PR, which runs independently on a Linux host.
 
 ## Reading metrics
 

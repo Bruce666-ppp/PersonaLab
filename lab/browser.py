@@ -2,7 +2,7 @@ import asyncio
 import re
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
-from playwright.async_api import async_playwright, Error
+from playwright.async_api import async_playwright, Error, TimeoutError as CaptureTimeout
 from .network import Gate, RISK, safe_path
 from .policy import Blocked, origin
 
@@ -92,15 +92,28 @@ class Browser:
     async def capture(self, step, *, vision=False):
         if not self.shots and not vision:
             return None
+        initial_url = self.page.url
+        # Cold starts can delay font loading. Only retry capture, never replay input.
+        for attempt in range(2):
+            self.check_scope()
+            if self.page.url != initial_url:
+                raise Blocked("Page changed before capture")
+            try:
+                raw = await self.page.screenshot(
+                    type="jpeg",
+                    quality=65,
+                    timeout=4500,
+                    animations="disabled",
+                    mask_color="#d3e6e3",
+                    mask=[self.page.locator("input, textarea, [contenteditable]")],
+                )
+                break
+            except CaptureTimeout:
+                if attempt:
+                    raise
         self.check_scope()
-        raw = await self.page.screenshot(
-            type="jpeg",
-            quality=65,
-            timeout=2500,
-            animations="disabled",
-            mask_color="#d3e6e3",
-            mask=[self.page.locator("input, textarea, [contenteditable]")],
-        )
+        if self.page.url != initial_url:
+            raise Blocked("Page changed during capture")
         if len(raw) > 600_000:
             return None
         if vision:

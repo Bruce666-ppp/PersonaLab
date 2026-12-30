@@ -20,6 +20,14 @@ Use `python -m lab --demo` for the complete production build. The separate Vite 
 
 ## Test conventions
 
+CI also builds the image and runs an isolated Northline journey using the Compose demo. To reproduce on Linux, use a fresh checkout and a new Compose project name so the smoke check has an empty volume. Stop any other process using the local control port first. The check rejects populated workspaces. It neither uploads evidence nor pushes the image.
+
+```sh
+docker compose -p personalab-verify --profile demo up --build --wait --wait-timeout 150 demo
+python tests/compose_smoke.py
+docker compose -p personalab-verify --profile demo stop
+```
+
 Use the local HTTP fixture in lab/fixture.py and fresh temporary directories. Include a negative test for each new browser capability. Avoid timing-based sleeps for recovery gates. Keep all tests independent of a public target or live inference. Protocol stubs must be explicit. Server-side policy and observable success checks must remain authoritative.
 
 Store frontend data contracts in web/src/data.ts, server types in lab/models.py and deterministic validators in lab/policy.py and lab/network.py. New settings need conservative defaults, documentation and tests. Never return a secret in a settings payload or diagnostic.

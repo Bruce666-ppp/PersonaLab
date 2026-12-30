@@ -18,6 +18,14 @@ def evaluate(run):
     pages = []
     for step in steps:
         dom = step["dom"] or {}
+        if step.get("capture_error"):
+            issues["capture" + str(step["id"])] = {
+                "title": step["capture_error"],
+                "level": "Confirmed observation",
+                "severity": "info",
+                "steps": [step["id"]],
+                "recommendation": "Use the DOM record for this step. Check storage, image limits and page readiness before retrying.",
+            }
         if dom.get("url") and (not pages or pages[-1] != dom["url"]):
             pages.append(dom["url"])
         for warning in dom.get("warnings", []):

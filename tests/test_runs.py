@@ -97,3 +97,23 @@ def test_start_and_failure_override_matching_success(tmp_path, site):
             assert attempt["status"] == "failed" and attempt["error"] == message
             assert attempt["steps"][0]["result"] == "failed"
             assert attempt["steps"][0]["screenshot"] == "1.jpg"
+
+
+def test_incomplete_evidence_disclosed_in_reports(tmp_path, site, monkeypatch):
+    from playwright.async_api import TimeoutError as CaptureTimeout, Page
+
+    attempts = []
+
+    async def unavailable(self, **kwargs):
+        attempts.append(True)
+        raise CaptureTimeout("delayed fonts")
+
+    monkeypatch.setattr(Page, "screenshot", unavailable)
+    with client(tmp_path, local=site) as c:
+        path = launch(c, setup(c, site, goal="Find a trail", steps=[]))[0]
+        r = finish(c, path)
+        assert r["status"] == "success" and len(attempts) == 2
+        assert r["steps"][0]["screenshot"] is None
+        assert "two attempts" in r["steps"][0]["capture_error"]
+        assert any("Screenshot" in i["title"] and i["steps"] == [1] for i in r["issues"])
+        assert "Screenshot timed out" in c.get(path + "/report.html").text
