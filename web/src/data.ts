@@ -136,7 +136,7 @@ export type Workspace = {
   runs: Run[];
 };
 export const active = (r: { status: string }) =>
-  ["queued", "running", "cancelling"].includes(r.status);
+  ["queued", "running", "paused", "cancelling"].includes(r.status);
 export const percent = (x: number | null) =>
   x === null ? "—" : Math.round(x * 100) + "%";
 export function rate(runs: Run[]) {

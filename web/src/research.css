@@ -1,0 +1,162 @@
+.research {
+  display: grid;
+  grid-template-columns: 224px 1fr;
+  min-height: 100vh;
+}
+.rail {
+  background: var(--card);
+  border-right: 1px solid var(--edge);
+  padding: 0 16px;
+}
+.rail a {
+  display: block;
+  margin: 36px 12px;
+  color: var(--teal);
+}
+.tabs {
+  display: grid;
+  gap: 6px;
+  margin-top: 32px;
+}
+.tabs button {
+  justify-content: start;
+  border-color: transparent;
+  padding: 13px;
+  gap: 14px;
+}
+.research button:is([aria-current], [aria-pressed="true"]) {
+  background: var(--soft);
+  color: var(--teal);
+  border-color: var(--mint);
+}
+.desk,
+.study > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tools {
+  padding: 16px 4%;
+  border-bottom: 1px solid var(--edge);
+  background: var(--card);
+}
+.tools select {
+  width: auto;
+}
+.canvas {
+  max-width: 1100px;
+  padding: 34px 4%;
+  margin: auto;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.brief {
+  padding: 32px;
+  background: #101827;
+  color: white;
+  border-radius: 16px;
+}
+.brief h2 {
+  font-size: 26px;
+  margin: 14px 0;
+}
+.brief p {
+  max-width: 66ch;
+  color: #d6dfe9;
+  margin-bottom: 24px;
+}
+.brief button {
+  color: #101827;
+  background: #77e3ca;
+}
+.research .brief svg {
+  color: #77e3ca;
+  width: 26px;
+  height: 26px;
+}
+.flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.records {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.records p,
+.records button {
+  padding: 16px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  gap: 16px;
+}
+.records p {
+  display: block;
+}
+.study {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+.study img {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+.study details {
+  margin-top: 10px;
+  background: var(--card);
+  padding: 16px;
+  border-radius: 12px;
+}
+.study summary {
+  cursor: pointer;
+}
+.research [role="alert"] {
+  color: var(--bad);
+  background: var(--warn);
+  padding: 12px;
+}
+@media (max-width: 880px) {
+  .research,
+  .study {
+    display: block;
+  }
+  .tabs {
+    margin: 0;
+    display: flex;
+    overflow: auto;
+  }
+  .tabs button {
+    white-space: nowrap;
+  }
+  .rail a {
+    margin: 10px;
+  }
+  .records button {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .records button > small,
+  .records button > svg:last-child {
+    display: none;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  .canvas .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .canvas .between {
+    flex-wrap: wrap;
+  }
+  .study > div {
+    margin-bottom: 20px;
+  }
+}

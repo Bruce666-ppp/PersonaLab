@@ -7,3 +7,6 @@ Clean starting tree. Existing SQLite JSON snapshots, FastAPI queue, React client
 
 ## Phase 01 · Separate Windows workspace launch and public interactive simulation
 Windows start, repeated start and graceful stop tested. Browser test passed after fixing mobile navigation. Verified target 404 and no existing Pages. Published four scanned static files only (6b24fc8), GitHub automatically started Pages build. Verify live links and About. Next implement research workspace.
+
+## Phase 02 · Add trilingual research workspace and retain classic editor
+Live Pages verified in Chromium including hash reload, edited sample and report. About updated. TypeScript passed for six-section shell and session polling. New controls require the following agent, settings and export phases. Classic preserved at /?classic.

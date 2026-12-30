@@ -38,7 +38,7 @@ def ui(tmp_path, site):
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.set_default_timeout(7000)
-                page.goto("http://127.0.0.1:" + str(sock.getsockname()[1]))
+                page.goto("http://127.0.0.1:" + str(sock.getsockname()[1])+"?classic")
                 yield page
                 browser.close()
                 assert not errors
