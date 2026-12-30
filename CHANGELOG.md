@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-alpha.1 · Unreleased
+
+- Added Windows setup, start and stop scripts, a public simulated demo and a multilingual research workspace.
+- Added DOM-derived action menus, browser verification, operator controls, persona JSON and provider settings.
+- Added batch comparisons, evidence links, CSV and real-site validation. See LIMITATIONS.md before interpreting results.
+
 ## 1.0.0-rc.1 · Unreleased
 
 - Added the local React workspace and independent static sample site.

@@ -31,3 +31,6 @@ Three personas per site, six observations per final run, 54 local captures. Rule
 
 ## Phase 09 · Exercise research UI, model-selected controls and Windows installation
 First full pass had four failures. Fixed legacy default viewport and accessible name lookup. Final Pytest 52 passed, Vitest 2 passed. TypeScript, ESLint, Ruff, both builds and Windows setup/start/reuse/stop passed. Captured eight required views and a mobile layout locally. Next document alpha limits and review publication.
+
+## Phase 10 · Document Windows workflows, evidence boundaries and V2 alpha limits
+MIT retained. Windows service verified again from an independent local HTTP client, 200, version 2.0.0-alpha.1. Ollama unavailable. Static site built and verified. V2 Docker and cloud inference not run. Next review commits and publish development branch only.

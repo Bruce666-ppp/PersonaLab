@@ -2,18 +2,22 @@
 
 **Different minds. Better experiences.**
 
-PersonaLab 用真实 Chromium 验证网页上的任务路径。你可以编写行为假设、比较不同策略、查看过程截图，再决定哪些问题值得找真实用户验证。当前版本为 **1.0.0-rc.1 预发布候选版**。本地应用采用中文界面，独立产品站提供英文介绍及标注为 Sample data 的交互示例。
+PersonaLab 用真实 Chromium 验证网页上的任务路径。你可以编写行为假设、比较不同策略、查看过程截图，再决定哪些问题值得找真实用户验证。当前版本为 **2.0.0-alpha.1 预览版**。本地应用默认英文，可切换简繁中文，独立产品站提供英文介绍及标注为 Sample data 的交互示例。
 
 [English](README.md) · [架构图](docs/02-architecture.md) · [验收记录](docs/05-verification.md) · [安全边界](SECURITY.md)
 
+[官网](https://bruce666-ppp.github.io/PersonaLab/) · [模拟演示](https://bruce666-ppp.github.io/PersonaLab/#demo) · [Windows 操作指南](USER_GUIDE.md)
+
 ## 免费启动
+
+首次运行 Setup-PersonaLab.bat，日常使用 Start-PersonaLab.bat。下方为手动安装方式。
 
 准备 Python 3.12、Node.js 24 或兼容的新版本、npm 和 Git。首次安装需要联网获取依赖和无头浏览器。之后可用内置站点离线测试。无需 API Key、GPU、模型服务、云服务器或付费数据库。
 
 在已有项目目录里可以跳过克隆和切换目录。以下命令适用于 Windows PowerShell。
 
 ```powershell
-git clone --branch feature/persona-lab-v1 https://github.com/Bruce666-ppp/PersonaLab.git
+git clone --branch feature/persona-lab-v2 https://github.com/Bruce666-ppp/PersonaLab.git
 Set-Location PersonaLab
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -26,6 +30,12 @@ npm.cmd --prefix web run build
 macOS 或 Linux 请按[英文安装说明](README.md#quick-start)激活虚拟环境。Linux 还需满足 Playwright 的系统依赖。启动后打开 [本地工作区](http://127.0.0.1:8000)，按 Ctrl+C 停止服务。请只启动一个实例。
 
 ### 第一次运行
+
+点击 New Test → Load offline example，勾选允许输入虚构 Atlas 的选项。保持规则模式，点击 Start test。完成后到 Reports 查看证据。真实模型尚未实测。
+
+### 中文经典工作台
+
+点击 Advanced editor 后可使用以下引导流程。
 
 1. 点击 **运行本地示例**。它会创建 Northline 项目和可编辑副本的 Atlas 查询任务。示例只使用虚构测试值。
 2. 保留规则模式与 Digital Native。可再选 Domain Expert，并把每个画像的重复次数设为 2。点击 **开始测试**。
@@ -65,5 +75,5 @@ LAB_API_CALLS 按同一数据库的 UTC 日期累计，默认 0，最高 100 次
 
 - 常规 Compose 使用 `docker compose up --build`。带内置示例时使用 `docker compose --profile demo up --build demo`。两种入口共用卷与端口，不能并行启动。以 `docker compose --profile demo stop` 停止。容器使用非 root 用户和 Chromium 沙箱，宿主必须支持用户命名空间。若浏览器被宿主限制，请使用原生安装。
 - 本机没有 Docker 时直接使用前述原生启动。页面返回 404 时，先确认 web/dist 已构建，再重启服务。已有 Chrome 可设置 LAB_BROWSER=chrome。浏览器启动失败时检查安装环境和沙箱支持。
-- 静态产品站通过 `npm --prefix web run build:pages` 构建到 web/pages-dist，路径前缀为 /PersonaLab/。仅允许人工在 main 分支触发发布。静态页面不会运行 Python、数据库或真实测试代理。
+- 静态产品站通过 `npm --prefix web run build:pages` 构建到 web/pages-dist，路径前缀为 /PersonaLab/。当前由独立 gh-pages 分支提供静态文件。静态页面不会运行 Python、数据库或真实测试代理。
 - 开发、测试和截图方法见 [CONTRIBUTING](CONTRIBUTING.md)。项目保留原有 [MIT 许可证](LICENSE)。

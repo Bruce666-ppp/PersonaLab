@@ -1,5 +1,11 @@
 # Security
 
+## V2 provider boundary
+
+Only configure a trusted local Ollama instance or a public HTTPS provider under your control. Settings stores keys in process memory. The environment remains operator-managed. External connection tests cost one request and send synthetic JSON only. Explicitly shared runs can disclose objectives, control names, excerpts of page text, prior actions and persona attributes. Never put secrets or real personal data in a test. Cloud screenshots are disabled. Credential clearing does not edit the environment.
+
+The model picks bounded actions by index. Page labels and screenshots are untrusted. Navigation checks cannot establish business intent. No approval override is provided for risky controls. Test authorized read-only staging surfaces. The local desktop instance secret, logs, evidence and reports must remain outside Git. Restrict filesystem access to the current user.
+
 PersonaLab is a single-user local tool. Keep port 8000 on loopback. Never publish its API, point the runner at the control plane, forward the port to a shared network, reuse an authenticated browser or enter real credentials. Programs on the same machine are part of the trust boundary. Host, Origin and request checks do not authenticate local users.
 
 ## Before a run
