@@ -150,6 +150,11 @@ function Sandbox({ zh }: { zh: boolean }) {
       <p>
         {t("This simulation never visits your site or calls AI. The outcome is a scripted example for each persona.", "此模拟不会访问你的网站或调用 AI。每个虚拟用户的结果均为预设示例。")}
       </p>
+      <article className="note">
+        <h3>{t("First time? Try these three steps", "新手入门：三步体验")}</h3>
+        <ol><li>{t("Keep the example URL and objective, and select a persona.", "保留示例网址和测试目标，选择一个虚拟用户。")}</li><li>{t("Click Start simulation, then Next step until 3/3.", "点击开始模拟，再点击下一步，直到 3/3。")}</li><li>{t("Read the sample report, then choose another persona to compare.", "阅读示例报告，再切换虚拟用户进行对比。")}</li></ol>
+        <a href="#quick-start">{t("Full quick start / real testing", "完整入门指南 / 真实测试")}</a>
+      </article>
       <div className="grid">
         <form
           onChange={() => step(0)}
@@ -258,7 +263,8 @@ function Site() {
                 {t("Test a website with real browser actions. Compare how different strategies reach the same goal, one screenshot and one decision at a time.", "通过真实浏览器操作测试网站，逐步比较不同策略如何达成相同目标，并记录截图与决策。")}
               </p>
               <div className="buttons">
-                <a className="cta" href="#demo">
+                <a className="cta" href="#quick-start">{t("New here? Quick Start", "第一次使用？新手入门")} <ArrowRight size={17} /></a>
+                <a href="#demo">
                   <Terminal size={18} />
                   {t("Try Interactive Demo", "体验交互演示")}
                 </a>
