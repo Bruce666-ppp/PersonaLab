@@ -57,7 +57,8 @@ const instructions = [
     FolderCheck,
   ],
 ] as const;
-function Demo() {
+function Demo({ zh }: { zh: boolean }) {
+  const t = (en: string, cn: string) => zh ? cn : en;
   const [i, select] = useState(0);
   const selected = scenarios[i];
   const path = [
@@ -76,15 +77,15 @@ function Demo() {
             <i />
             <i />
           </span>{" "}
-          Session report
+          {t("Session report", "会话报告")}
         </div>
-        <strong>Sample data</strong>
+        <strong>{t("Sample data", "示例数据")}</strong>
       </div>
       <div className="inner">
         <div className="line">
-          <h2>Find a trail</h2>
+          <h2>{t("Find a trail", "寻找徒步路线")}</h2>
           <span className={i === 2 ? "paused" : "success"}>
-            {i === 2 ? "Timed out" : "Verified"}
+            {i === 2 ? t("Timed out", "超时") : t("Verified", "已验证")}
           </span>
         </div>
         <div
@@ -125,12 +126,13 @@ function Demo() {
         </div>
       </div>
       <div className="foot">
-        Demonstration only · Select a portrait to change the sample.
+        {t("Demonstration only · Select a portrait to change the sample.", "仅供演示 · 点击头像切换示例。")}
       </div>
     </section>
   );
 }
-function Sandbox() {
+function Sandbox({ zh }: { zh: boolean }) {
+  const t = (en: string, cn: string) => zh ? cn : en;
   const [i, choose] = useState(0),
     [n, step] = useState(0);
   const [url, setURL] = useState("https://example.org"),
@@ -143,11 +145,10 @@ function Sandbox() {
     ];
   return (
     <section id="demo" className="wrap section">
-      <span className="tag">INTERACTIVE DEMO · SIMULATED DATA</span>
-      <h2>Try a sample session.</h2>
+      <span className="tag">{t("INTERACTIVE DEMO · SIMULATED DATA", "交互演示 · 模拟数据")}</span>
+      <h2>{t("Try a sample session.", "体验示例会话。")}</h2>
       <p>
-        This simulation never visits your site or calls AI. The outcome is a
-        scripted example for each persona.
+        {t("This simulation never visits your site or calls AI. The outcome is a scripted example for each persona.", "此模拟不会访问你的网站或调用 AI。每个虚拟用户的结果均为预设示例。")}
       </p>
       <div className="grid">
         <form
@@ -158,7 +159,7 @@ function Sandbox() {
           }}
         >
           <label>
-            Example website
+            {t("Example website", "示例网站")}
             <input
               required
               type="url"
@@ -167,7 +168,7 @@ function Sandbox() {
             />
           </label>
           <label>
-            Test objective
+            {t("Test objective", "测试目标")}
             <input
               required
               value={goal}
@@ -175,7 +176,7 @@ function Sandbox() {
             />
           </label>
           <label>
-            Persona
+            {t("Persona", "虚拟用户")}
             <select value={i} onChange={(e) => choose(+e.target.value)}>
               {scenarios.map((s, j) => (
                 <option key={j} value={j}>
@@ -186,10 +187,10 @@ function Sandbox() {
           </label>
           <button className="cta">
             {!n
-              ? "Start simulation"
+              ? t("Start simulation", "开始模拟")
               : n === 3
-                ? "Replay simulation"
-                : "Next step"}
+                ? t("Replay simulation", "重新模拟")
+                : t("Next step", "下一步")}
           </button>
         </form>
         <article aria-live="polite">
@@ -218,6 +219,9 @@ function Sandbox() {
   );
 }
 function Site() {
+  const [zh, setZh] = useState(() => new URLSearchParams(location.search).get("lang") === "zh-CN");
+  const t = (en: string, cn: string) => zh ? cn : en;
+  useEffect(() => { document.documentElement.lang = zh ? "zh-CN" : "en"; }, [zh]);
   useEffect(() => {
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
@@ -227,12 +231,14 @@ function Site() {
         <div className="wrap line">
           <Brand />
           <nav>
-            <a href="#how">How it works</a>
-            <a href="#privacy">Privacy</a>
-            <a href="#install">Run locally</a>
+            <a href="#quick-start">{t("Quick Start", "快速入门")}</a>
+            <a href="#how">{t("How it works", "工作原理")}</a>
+            <a href="#privacy">{t("Privacy", "隐私")}</a>
+            <a href="#install">{t("Run locally", "本地运行")}</a>
           </nav>
+          <button type="button" className="repo" onClick={() => { const next = !zh; setZh(next); const u = new URL(location.href); u.searchParams.set("lang", next ? "zh-CN" : "en"); history.replaceState(null, "", u); }} aria-label="Switch language">{zh ? "English" : "简体中文"}</button>
           <a className="repo" href={repo}>
-            View on GitHub <ArrowUpRight size={16} />
+            {t("View on GitHub", "查看 GitHub")} <ArrowUpRight size={16} />
           </a>
         </div>
       </header>
@@ -244,22 +250,20 @@ function Site() {
                 <i /> OPEN SOURCE / AI UX TESTING AGENT
               </span>
               <h1>
-                Different minds.
+                {t("Different minds.", "不同思维。")}
                 <br />
-                <em>Better experiences.</em>
+                <em>{t("Better experiences.", "更好的体验。")}</em>
               </h1>
               <p>
-                Test a website with real browser actions. Compare how different
-                strategies reach the same goal, one screenshot and one decision
-                at a time.
+                {t("Test a website with real browser actions. Compare how different strategies reach the same goal, one screenshot and one decision at a time.", "通过真实浏览器操作测试网站，逐步比较不同策略如何达成相同目标，并记录截图与决策。")}
               </p>
               <div className="buttons">
                 <a className="cta" href="#demo">
                   <Terminal size={18} />
-                  Try Interactive Demo
+                  {t("Try Interactive Demo", "体验交互演示")}
                 </a>
                 <a href="#install">
-                  Launch Workspace <ArrowRight size={17} />
+                  {t("Launch Workspace", "启动工作台")} <ArrowRight size={17} />
                 </a>
               </div>
               <small>
@@ -268,14 +272,25 @@ function Site() {
               </small>
             </div>
             <div className="visual">
-              <Demo />
+              <Demo zh={zh} />
             </div>
           </div>
         </div>
-        <Sandbox />
+        <section id="quick-start" className="wrap section">
+          <span className="tag">{t("QUICK START", "快速入门")}</span>
+          <h2>{t("Choose your first experience", "第一次使用？从这里开始")}</h2>
+          <div className="features">
+            <article><h3>{t("1. Try the online demo", "1. 体验在线演示")}</h3><p>{t("No installation. Select a persona, keep the example URL and objective, then click Start simulation and Next step until the sample report appears. This is scripted data, not a real website test.", "无需安装。选择虚拟用户，保留示例网址和目标，点击开始模拟，再逐步点击下一步，直到出现示例报告。演示使用预设数据，不会真实访问网站。")}</p><a href="#demo">{t("Open demo", "打开演示")}</a></article>
+            <article><h3>{t("2. Run a real browser test locally", "2. 在本地运行真实浏览器测试")}</h3><p>{t("Install Python 3.12 and Node.js 24, clone the V2.1 branch, run Setup-PersonaLab.bat once and Start-PersonaLab.bat. Open the local workspace. GitHub Pages cannot run the backend.", "安装 Python 3.12 和 Node.js 24，克隆 V2.1 分支，首次运行 Setup-PersonaLab.bat，之后运行 Start-PersonaLab.bat。打开本地工作台。GitHub Pages 无法运行后端。")}</p><a href="#install">{t("Installation steps", "安装步骤")}</a></article>
+            <article><h3>{t("3. Complete your first test", "3. 完成第一次测试")}</h3><p>{t("New Test → Load offline example → Allow fictional input (Atlas). Keep Autonomous Testing and Rule-based selected, choose personas and click Start test. Inspect Live Session, then export evidence from Reports.", "新建测试 → 加载离线示例 → 允许虚构输入（Atlas）。保留自主测试和规则模式，选择虚拟用户并开始测试。在实时会话中查看证据，再从报告页面导出。")}</p><a href="http://127.0.0.1:8000/">{t("Open local workspace (after startup)", "打开本地工作台（启动后）")}</a></article>
+          </div>
+          <p className="note">{t("Use only authorized targets. Rule-based testing needs no API key. Local Ollama inference is optional and real AI/vision remain unverified. Simulated personas do not replace human research.", "仅测试获得授权的网站。规则模式无需 API 密钥。本地 Ollama 推理为可选功能，真实 AI 与视觉能力尚未验证。虚拟用户不能替代真人研究。")}</p>
+          <a href={repo + "/blob/feature/persona-lab-v2-1/USER_GUIDE.md"}>{t("Full user guide", "完整使用指南")}</a>
+        </section>
+        <Sandbox zh={zh} />
         <section id="how" className="wrap section">
-          <span className="tag">THE WORKFLOW</span>
-          <h2>From a question to a replayable test.</h2>
+          <span className="tag">{t("THE WORKFLOW", "工作流程")}</span>
+          <h2>{t("From a question to a replayable test.", "从问题到可重放的测试。")}</h2>
           <div className="features">
             {instructions.map(([n, title, body, Icon]) => (
               <article key={n}>
@@ -289,15 +304,13 @@ function Site() {
             ))}
           </div>
           <p className="note">
-            Persona strategies are editable hypotheses. Test with people before
-            drawing conclusions about real users. Automated accessibility checks
-            cover a small set of DOM signals.
+            {t("Persona strategies are editable hypotheses. Test with people before drawing conclusions about real users. Automated accessibility checks cover a small set of DOM signals.", "虚拟用户策略是可编辑的假设。对真实用户下结论前应开展真人测试。自动无障碍检查仅覆盖少量 DOM 信号。")}
           </p>
         </section>
         <div className="dark" id="privacy">
           <div className="wrap section">
-            <span className="tag">ARCHITECTURE & PRIVACY</span>
-            <h2>The browser runs on your machine.</h2>
+            <span className="tag">{t("ARCHITECTURE & PRIVACY", "架构与隐私")}</span>
+            <h2>{t("The browser runs on your machine.", "浏览器在你的设备上运行。")}</h2>
             <div className="chain">
               <span>
                 <Monitor />
@@ -315,24 +328,21 @@ function Site() {
             </div>
             <div className="features">
               <article>
-                <h3>Deterministic</h3>
+                <h3>{t("Deterministic", "规则模式")}</h3>
                 <p>
-                  Run explicit steps on a CPU. No paid services or model
-                  downloads. Success depends on a browser check.
+                  {t("Run explicit steps on a CPU. No paid services or model downloads. Success depends on a browser check.", "在 CPU 上执行明确步骤，无需付费服务或下载模型。成功取决于浏览器验证。")}
                 </p>
               </article>
               <article>
-                <h3>Local AI</h3>
+                <h3>{t("Local AI", "本地 AI")}</h3>
                 <p>
-                  Optionally use a local Ollama model to choose from allowed
-                  steps. Vision requires an explicit setting and model support.
+                  {t("Optionally use a local Ollama model to choose from allowed steps. Vision requires an explicit setting and model support.", "可选用本地 Ollama 模型选择允许的步骤。视觉能力需要明确授权及模型支持。")}
                 </p>
               </article>
               <article>
-                <h3>External AI</h3>
+                <h3>{t("External AI", "外部 AI")}</h3>
                 <p>
-                  Off by default. Opt in to share limited text with a provider
-                  you configure. Calls may cost money. Screenshots stay local.
+                  {t("Blocked in V2.1. No external inference, paid fallback or automatic model downloads.", "V2.1 禁止外部推理、付费回退和自动模型下载。")}
                 </p>
               </article>
             </div>
@@ -340,26 +350,24 @@ function Site() {
         </div>
         <section className="wrap section install" id="install">
           <div>
-            <span className="tag">QUICK START</span>
-            <h2>Launch Workspace</h2>
+            <span className="tag">{t("QUICK START", "快速入门")}</span>
+            <h2>{t("Launch Workspace", "启动工作台")}</h2>
             <p>
-              Windows · Install Python 3.12 and Node.js 24. Clone the
-              development branch and run Setup-PersonaLab.bat once. Double-click
-              Start-PersonaLab.bat each day.
+              {t("Windows · Install Python 3.12 and Node.js 24. Clone the development branch and run Setup-PersonaLab.bat once. Double-click Start-PersonaLab.bat each day.", "Windows：安装 Python 3.12 和 Node.js 24，克隆开发分支，首次运行 Setup-PersonaLab.bat，日常双击 Start-PersonaLab.bat。")}
             </p>
             <p>
               A public web page cannot launch a program on your computer. Once
               the service is ready,{" "}
-              <a href="http://127.0.0.1:8000/">open your local workspace</a> and
+              <a href="http://127.0.0.1:8000/">{t("open your local workspace", "打开本地工作台")}</a> and
               choose New Test.
             </p>
-            <a href={repo + "/tree/feature/persona-lab-v2#quick-start"}>
-              Setup guide
+            <a href={repo + "/tree/feature/persona-lab-v2-1#quick-start"}>
+              {t("Setup guide", "安装指南")}
             </a>
           </div>
           <pre>
             <code>
-              {"git clone -b feature/persona-lab-v2 " +
+              {"git clone -b feature/persona-lab-v2-1 " +
                 repo +
                 ".git\ncd PersonaLab\nSetup-PersonaLab.bat\nStart-PersonaLab.bat"}
             </code>
@@ -370,7 +378,7 @@ function Site() {
         <div className="wrap line">
           <Brand />
           <a href={repo}>
-            Source code <ArrowUpRight size={16} />
+            {t("Source code", "源代码")} <ArrowUpRight size={16} />
           </a>
         </div>
       </footer>
