@@ -19,3 +19,6 @@ Profile migration preserves existing values. Added editor, copy, JSON, deletion 
 
 ## Phase 05 · Configure bounded local and compatible providers in memory
 Three provider protocol tests passed, including one-call cloud budget, malformed output and vision gating. Real model unavailable. No download or paid request. Next attach behavioral evidence.
+
+## Phase 06 · Link findings and behavioral measures to observed browser events
+Added repeated attempts, backtracks, invalid field counts and paths. Optional typed simulated comments kept separate. Four protocol tests passed. Next batch reports.

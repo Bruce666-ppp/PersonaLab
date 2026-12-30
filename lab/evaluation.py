@@ -83,6 +83,50 @@ def evaluate(run):
     run["issues"] = list(issues.values())
     if run.get("model_review"):
         run["issues"].append(run["model_review"])
+    seen = set()
+    repeated = 0
+    for s in steps:
+        key = ((s["dom"] or {}).get("url"), s["action"], s.get("target"))
+        repeated += key in seen
+        seen.add(key)
+    run["metrics"].update(
+        backtracks=sum(s["action"] == "back" for s in steps),
+        repeated_attempts=repeated,
+        failed_actions=sum(bool(s["error"]) for s in steps),
+        form_errors=max(((s["dom"] or {}).get("invalid", 0) for s in steps), default=0),
+        abandoned=int(
+            run["status"] in ("cancelled", "interrupted")
+            or any(s["action"] == "blocker" for s in steps)
+        ),
+    )
+    run["path"] = pages
+    for issue in run["issues"]:
+        step = steps[issue["steps"][0] - 1] if issue["steps"] else {}
+        automatic = issue["title"] in (step.get("dom") or {}).get("warnings", [])
+        inferred = issue["level"] == "Hypothesis"
+        category = (
+            "AI Inference"
+            if issue is run.get("model_review")
+            else "Hypothesis"
+            if inferred
+            else "Automated Accessibility Check"
+            if automatic
+            else "Direct Observation"
+        )
+        severity = {"high": "Major", "medium": "Moderate", "low": "Minor", "info": "Observation"}[
+            issue["severity"]
+        ]
+        issue.update(
+            severity=severity,
+            persona=run["persona"]["name"],
+            url=(step.get("dom") or {}).get("url"),
+            screenshot=step.get("screenshot"),
+            action=step.get("action"),
+            observed=step.get("error") or issue["title"] if not inferred else run["status"],
+            confidence="Needs validation" if inferred or automatic else "Recorded event",
+            evidence_type=category,
+            description=issue["title"],
+        )
     run["summary"] = (
         f"{run['persona']['name']} · {run['status']} after {len(steps)} recorded steps. {run['error']}".strip()
     )
@@ -128,7 +172,7 @@ def compare(a, b, history):
     return {
         "from": a["status"],
         "to": b["status"],
-        "delta": {k: v - a["metrics"][k] for k, v in b["metrics"].items() if k != "success"},
+        "delta": {k: v - a["metrics"].get(k, 0) for k, v in b["metrics"].items() if k != "success"},
         "added": sorted(titles(b) - titles(a)),
         "removed": sorted(titles(a) - titles(b)),
         "evidence_changed": [
