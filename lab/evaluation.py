@@ -1,4 +1,5 @@
 from collections import Counter
+from .research import measures
 from hashlib import sha256
 import json
 
@@ -100,6 +101,11 @@ def evaluate(run):
         ),
     )
     run["path"] = pages
+    if run["task"].get("milestone"):
+        run["partial"] = run["status"] != "success" and any(
+            s["checks"].get("milestone") for s in steps
+        )
+    run["metrics"].update(measures(run))
     for issue in run["issues"]:
         step = steps[issue["steps"][0] - 1] if issue["steps"] else {}
         automatic = issue["title"] in (step.get("dom") or {}).get("warnings", [])
@@ -172,7 +178,11 @@ def compare(a, b, history):
     return {
         "from": a["status"],
         "to": b["status"],
-        "delta": {k: v - a["metrics"].get(k, 0) for k, v in b["metrics"].items() if k != "success"},
+        "delta": {
+            k: v - a["metrics"].get(k, 0)
+            for k, v in b["metrics"].items()
+            if k != "success" and isinstance(v, (int, float)) and a["metrics"].get(k, 0) is not None
+        },
         "added": sorted(titles(b) - titles(a)),
         "removed": sorted(titles(a) - titles(b)),
         "evidence_changed": [

@@ -1,4 +1,7 @@
 import asyncio
+import shutil
+import subprocess
+from .store import now
 from urllib.parse import urlsplit
 import httpx2 as httpx
 from pydantic import Field, SecretStr
@@ -31,6 +34,37 @@ async def validate_api(endpoint):
         raise Blocked("Could not resolve provider") from None
 
 
+def hardware():
+    data = {}
+    try:
+        import os
+
+        if os.name == "nt":
+            import ctypes
+
+            mem = (ctypes.c_ulonglong * 8)()
+            mem[0] = 64
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)):
+                data["available_ram_mb"] = mem[2] // 1048576
+        else:
+            data["available_ram_mb"] = (
+                os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") // 1048576
+            )
+    except (OSError, AttributeError, ValueError):
+        pass
+    if path := shutil.which("nvidia-smi"):
+        try:
+            data["GPU, total/free MiB"] = subprocess.check_output(
+                [path, "--query-gpu=name,memory.total,memory.free", "--format=csv,noheader"],
+                timeout=3,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()[:240]
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return data
+
+
 def routes(app, cfg):
     @app.get("/api/providers")
     async def providers():
@@ -45,7 +79,11 @@ def routes(app, cfg):
                 async def inspect(name):
                     show = await c.post("http://127.0.0.1:11434/api/show", json={"model": name})
                     show.raise_for_status()
-                    return {"name": name, "vision": "vision" in show.json().get("capabilities", [])}
+                    return {
+                        "text": "completion" in show.json().get("capabilities", []),
+                        "name": name,
+                        "vision": "vision" in show.json().get("capabilities", []),
+                    }
 
                 models = await asyncio.gather(
                     *(
@@ -57,6 +95,10 @@ def routes(app, cfg):
         except (httpx.HTTPError, KeyError, ValueError, TypeError):
             pass
         return {
+            "installed": bool(shutil.which("ollama")) or online,
+            "validated": bool(app.state.queue.verified and app.state.queue.verified == cfg.ollama),
+            "last_test": app.state.queue.last_test,
+            "hardware": await asyncio.to_thread(hardware),
             "online": online,
             "models": models,
             "tokens": cfg.tokens,
@@ -86,6 +128,7 @@ def routes(app, cfg):
         idle()
         for k, v in data.model_dump(exclude={"base", "key"}).items():
             setattr(cfg, k, v)
+        app.state.queue.verified = ""
         cfg.endpoint = endpoint
         cfg.key = data.key.get_secret_value() if data.budget else ""
         return {"external": cfg.external}
@@ -101,6 +144,13 @@ def routes(app, cfg):
     async def test(mode: str):
         if mode not in ("LOCAL_AI", "EXTERNAL_AI"):
             raise Blocked("Unknown mode")
+        idle()
+        if mode == "EXTERNAL_AI":
+            raise Blocked("Zero-cost policy · external validation disabled")
+        q = app.state.queue
+        q.verified = ""
+        q.last_test = now()
+        selected = cfg.ollama
         planner = Model(cfg, {"mode": mode, "transmit": True}, app.state.queue.spend)
         try:
             async with httpx.AsyncClient(
@@ -114,6 +164,9 @@ def routes(app, cfg):
                 )
                 if Decision.model_validate_json(raw).index != 0:
                     raise ValueError
+            if cfg.ollama != selected:
+                raise Blocked("Model changed")
+            q.verified = selected
             return {"structured": True}
         except Blocked:
             raise

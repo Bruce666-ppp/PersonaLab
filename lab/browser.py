@@ -20,6 +20,8 @@ SNAPSHOT = """() => {
    if(e.matches('button,input:not([type=hidden]),textarea,select,[role="button"]') && !label(e) && !e.hasAttribute('aria-labelledby')) warnings.push('Check control name at node '+i)
  }
  return {title:document.title.slice(0,160), text:(document.body?.innerText||'').slice(0,2400),
+    viewport:[innerWidth,innerHeight],
+    boxes:nodes.map(e=>{const {x,y,width,height}=e.getBoundingClientRect();return [x,y,width,height].map(Math.round)}),
     focus:nodes.indexOf(document.activeElement), scroll:Math.round(scrollY),
     dialog:!!document.querySelector('dialog[open],[role=dialog]'),
     invalid:document.querySelectorAll('[aria-invalid=true],:user-invalid').length,

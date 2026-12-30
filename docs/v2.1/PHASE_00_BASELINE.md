@@ -1,0 +1,2 @@
+# V2 baseline
+Remote and local V2 matched 265d30e. Clean checkout. Pytest 52 passed and Vitest 2 passed before rebuilding. Windows service returned 200. React workspace and classic editor share FastAPI, SQLite JSON snapshots, semaphore queue, Chromium GET gate and four local exports. Existing dynamic model test replaces transport. No proof of inference. Gaps included retry after invalid output, global vision toggle, missing model provenance and incomplete localization. Windows scripts use per-instance shutdown tokens.

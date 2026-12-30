@@ -66,10 +66,12 @@ def test_mock_model_chooses_new_controls(tmp_path, site, monkeypatch):
         )
 
     monkeypatch.setattr(Model, "request", decide)
-    with client(tmp_path, local=site, ollama="fixture", vision=False) as c:
+    with client(tmp_path, local=site, ollama="fixture", vision=False, mock_transport=True) as c:
         data = setup(
             c, site, steps=[], exploration="autonomous", description="Find the Atlas trail"
         )
-        r = finish(c, launch(c, {**data, "mode": "LOCAL_AI"})[0])
+        c.app.state.queue.verified = "fixture"
+        r = finish(c, launch(c, {**data, "mode": "LOCAL_AI", "authorized_calls": 6})[0])
         assert r["status"] == "success" and len(r["feedback"]) == 3
+        assert r["source"] == "Real browser + Mock Provider"
         assert "Open Atlas" not in str(observed[0]) and "Open Atlas" in str(observed[-1])

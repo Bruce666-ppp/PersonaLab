@@ -52,6 +52,14 @@ for profile, values in zip(
     ],
 ):
     profile.exploration, profile.interaction, profile.familiarity, profile.pressure = values
+    profile.reading = {
+        "inspect": "Read supporting detail",
+        "quick": "Skim headings",
+        "keyboard": "Check accessible labels",
+        "careful": "Read each transition",
+    }.get(profile.strategy, "Scan familiar labels")
+    profile.tolerance = "Stop on error" if profile.strategy == "quick" else "Reassess once"
+    profile.decision = profile.exploration
     profile.motivation = profile.goals
     profile.attention = profile.constraints or "Single goal"
 
@@ -59,7 +67,7 @@ for profile, values in zip(
 def seed(store):
     defaults = {p.name: p for p in DEFAULTS}
     for old in store.all("persona"):
-        if "attention" not in old:
+        if "reading" not in old:
             store.put(
                 "persona",
                 {**defaults.get(old["name"], Persona(name=old["name"])).model_dump(), **old},

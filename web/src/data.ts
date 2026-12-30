@@ -29,7 +29,7 @@ export type Task = {
   allowed_domain: string;
   steps: Action[];
   start: Condition | null;
-  success: Condition|null;
+  success: Condition | null;
   failure: Condition | null;
   expected: string;
   test_data: boolean;
@@ -58,6 +58,7 @@ export type Metrics = {
   accessibility_warnings: number;
 };
 export type Run = {
+  condition?: string;
   id: string;
   batch: string;
   task_id: string;
@@ -86,6 +87,9 @@ export type Issue = {
   recommendation: string;
 };
 export type Step = {
+  calls_used?: number;
+  decision?: unknown;
+  usage?: unknown;
   id: number;
   action: string;
   target: string;
@@ -108,8 +112,18 @@ export type Detail = Omit<Run, "title" | "persona_name" | "step_count"> & {
   task: Task;
   persona: Persona;
   issues: Issue[];
-  feedback?: {step:number;expected:string;noticed:string;confused:string;choice:string;blocker:string}[];
-  model_name?:string;
+  feedback?: {
+    step: number;
+    expected: string;
+    noticed: string;
+    confused: string;
+    choice: string;
+    blocker: string;
+  }[];
+  model_name?: string;
+  source?: string;
+  observation?: string;
+  persona_version?: string;
   review_error?: string;
   steps: Step[];
   limitations?: string[];

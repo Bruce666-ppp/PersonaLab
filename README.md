@@ -8,7 +8,11 @@ An open-source, local-first AI usability testing platform that simulates diverse
 
 [中文说明](README_CN.md) · [Architecture](docs/02-architecture.md) · [Verification](docs/05-verification.md) · [Security](SECURITY.md)
 
-**2.0.0-alpha.1** · [User guide](USER_GUIDE.md) · [Design](ARCHITECTURE.md) · [Limits](LIMITATIONS.md) · [Validation](DEVELOPMENT_PROGRESS.md)
+**2.1.0-alpha.1** · [Research validation](docs/v2.1/FINAL_DELIVERY_REPORT.md) · [Experiment guide](docs/v2.1/USER_GUIDE.md)
+
+Experiment Lab freezes persona snapshots, records decision provenance and supports repeat runs, action restrictions, optional milestones and paired path statistics. Use Settings → Model Diagnostics to inspect an existing local Ollama model. Apply settings and explicitly authorize one structured probe before a bounded session. Vision needs separate consent. This build blocks external inference regardless of configuration. No automatic downloads, paid fallback or inference retries. Nine rule sessions ran. Real AI and vision are unverified. Simulated users cannot establish real usability.
+
+**Resources** · [User guide](USER_GUIDE.md) · [Design](ARCHITECTURE.md) · [Limits](LIMITATIONS.md) · [Validation](DEVELOPMENT_PROGRESS.md)
 
 English, 简体中文 and 繁體中文 workspace. The public demo simulates a journey without visiting the supplied URL. Run the workstation locally for real browser evidence. No API key or GPU required. Model integration has been tested with mocks only.
 
@@ -19,7 +23,7 @@ On Windows double-click Setup-PersonaLab.bat once, then Start-PersonaLab.bat for
 Use Python 3.12, Node 24 or a compatible newer Node release, npm and Git. Check out the development branch. For a checkout you already have, start at the virtual environment step.
 
 ```sh
-git clone --branch feature/persona-lab-v2 https://github.com/Bruce666-ppp/PersonaLab.git
+git clone --branch feature/persona-lab-v2-1 https://github.com/Bruce666-ppp/PersonaLab.git
 cd PersonaLab
 python -m venv .venv
 ```
@@ -55,7 +59,7 @@ Actions accept an exact text label, a simple `#id` or a single `.class` where ap
 |---|---|---|
 |DETERMINISTIC|Live DOM ranking or ordered steps with explicit strategies. No visual reasoning or model calls.|Default. CPU only is sufficient.|
 |LOCAL_AI|Ollama chooses a remaining action index. Optional vision needs a positive capability response. Optional interpretation uses one extra budgeted text call and produces a hypothesis.|Set LAB_OLLAMA_MODEL to an installed, local-only model on 127.0.0.1 port 11434. Enable LAB_VISION=1 for images. No models are pulled.|
-|EXTERNAL_AI|OpenAI-compatible HTTPS chat completions. Only after explicit per-batch consent. No image or raw page-body transmission.|Set LAB_API_ENDPOINT to the complete endpoint, LAB_API_MODEL, LAB_API_KEY and a positive LAB_API_CALLS daily limit. Calls can cost money.|
+|EXTERNAL_AI|Blocked by V2.1 zero-cost policy.|Adapter retained for isolated protocol testing only.|
 
 Set environment variables in your shell or through a local secret manager. Native Python does not read .env automatically. See [.env.example](.env.example). Never put credentials in the UI or a Git-tracked file. The external request can contain the goal, success condition, persona strategy and assumptions, authorized steps and up to 24 control labels. Its call cap is shared per UTC day per SQLite database. Attempts including retries count and can consume budget. A call limit cannot guarantee a currency limit. Set provider-side spend controls as well.
 

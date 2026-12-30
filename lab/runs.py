@@ -64,6 +64,15 @@ def routes(app):
         app.state.queue.purge(ready(id))
         return {"expired": True}
 
+    @app.get("/api/runs/{id}/research/{other}")
+    async def pair(id: str, other: str):
+        from .research import analysis
+
+        a, b = ready(id), ready(other)
+        if id == other or not a.get("condition") or a["condition"] != b.get("condition"):
+            raise HTTPException(422, "Choose matching experimental conditions")
+        return analysis([a, b])
+
     @app.get("/api/runs/{id}/study.{fmt}")
     async def batch(id: str, fmt: str):
         return await study.export(app.state.queue, ready(id), fmt)

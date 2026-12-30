@@ -1,4 +1,5 @@
 import csv
+from .research import analysis, NOTICE as RESEARCH_LIMIT
 import io
 import json
 from base64 import b64encode
@@ -7,7 +8,10 @@ from .reports import pdf
 from fastapi import HTTPException, Response
 from .evaluation import ACTIVE
 
-NOTICE = "AI-generated personas and simulated behavior are not substitutes for empirical human-subject usability research."
+NOTICE = (
+    RESEARCH_LIMIT
+    + " AI-generated personas and simulated behavior are not substitutes for empirical human-subject usability research."
+)
 HEADINGS = [
     "Executive summary|Persona comparison|Persona|Outcome|Actions|Seconds|Errors|Navigation|Issues|Evidence and recommendations|Step timeline|Simulated feedback|Limitations|Measured time includes system overhead. Validate findings with people. Restricted resources can affect rendering.",
     "执行摘要|画像对比|画像|结果|操作|秒|错误|导航|问题|证据与建议|步骤记录|模拟反馈|研究限制|计时包含系统开销。请与真实用户验证。资源限制可能影响页面显示。",
@@ -74,6 +78,35 @@ def render(rows, folder, h):
     for a in rows:
         body += "<tr>" + "".join(f"<td>{safe(x)}</td>" for x in comparison(a)) + "</tr>"
     body += "</table>"
+    body += "<p>" + NOTICE + "</p><p>" + safe(" · ".join(r.get("questions", []))) + "</p>"
+    body += "<p>" + safe(json.dumps(analysis(rows), ensure_ascii=False)) + "</p>"
+    for a in rows:
+        body += (
+            "<details open><summary>"
+            + safe(a.get("source", "Legacy") + " · " + a.get("observation", "—"))
+            + "</summary>"
+            + safe(
+                json.dumps(
+                    {
+                        k: a.get(k)
+                        for k in [
+                            "code_version",
+                            "condition",
+                            "persona_version",
+                            "persona",
+                            "task",
+                            "metrics",
+                            "calls",
+                            "temperature",
+                            "tokens",
+                            "model_timeout",
+                        ]
+                    },
+                    ensure_ascii=False,
+                )
+            )
+            + "</details>"
+        )
     for a in rows:
         body += f'<p>{safe(a["persona"]["name"])} · {h[4]} <meter max="{task["max_steps"]}" value="{len(a["steps"])}"></meter> {len(a["steps"])}</p>'
     body += f"<h2>{h[9]}</h2>"
@@ -116,7 +149,9 @@ async def export(q, r, fmt):
     if fmt == "csv":
         data = sheet(rows, labels)
     elif fmt == "json":
-        data = json.dumps({"limitations": NOTICE, "runs": rows}, ensure_ascii=False)
+        data = json.dumps(
+            {"limitations": NOTICE, "runs": rows, "analysis": analysis(rows)}, ensure_ascii=False
+        )
     else:
         if sum(len(a["steps"]) for a in rows) > 160:
             raise HTTPException(413, "Use individual exports or batch JSON for large studies")

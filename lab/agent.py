@@ -59,6 +59,8 @@ class Agent:
             self.observed["failure"] = await self.browser.matches(self.task.failure)
         if self.observed.get("failure"):
             raise Blocked("Failure condition observed")
+        if self.task.milestone:
+            self.observed["milestone"] = await self.browser.matches(self.task.milestone)
         self.observed["success"] = await self.browser.matches(self.task.success)
         return self.observed["success"]
 
@@ -86,6 +88,9 @@ class Agent:
                 else self.task.url.split("?")[0],
                 "selection": action.value if action and action.kind == "select" else "",
                 "reason": reason,
+                "calls_used": self.run["calls_used"],
+                "decision": self.run.pop("pending_decision", None),
+                "usage": self.run.pop("pending_usage", None),
                 "timestamp": now(),
                 "result": result,
                 "checks": self.observed,
@@ -136,6 +141,8 @@ class Agent:
                 obs = None
                 try:
                     await self.gate.wait()
+                    if action and action.kind not in self.task.allowed_actions:
+                        raise Blocked("Action outside configured policy")
                     await self.act(action)
                     obs = await self.observe()
                     success = await self.verify(i == 0)

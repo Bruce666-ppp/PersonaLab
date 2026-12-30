@@ -9,6 +9,7 @@ def number(name, default, low, high):
 
 @dataclass
 class Config:
+    mock_transport: bool = False
     demo: bool = field(default_factory=lambda: os.getenv("LAB_FIXTURE") == "1")
     root: Path = field(default_factory=lambda: Path(os.getenv("LAB_DATA", ".lab")))
     local: str = field(default_factory=lambda: os.getenv("LAB_LOOPBACK", "").rstrip("/"))

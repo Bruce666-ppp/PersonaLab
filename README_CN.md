@@ -2,7 +2,7 @@
 
 **Different minds. Better experiences.**
 
-PersonaLab 用真实 Chromium 验证网页上的任务路径。你可以编写行为假设、比较不同策略、查看过程截图，再决定哪些问题值得找真实用户验证。当前版本为 **2.0.0-alpha.1 预览版**。本地应用默认英文，可切换简繁中文，独立产品站提供英文介绍及标注为 Sample data 的交互示例。
+PersonaLab 用真实 Chromium 验证网页上的任务路径。你可以编写行为假设、比较不同策略、查看过程截图，再决定哪些问题值得找真实用户验证。当前版本为 **2.1.0-alpha.1 预览版**。本地应用默认英文，可切换简繁中文，独立产品站提供英文介绍及标注为 Sample data 的交互示例。
 
 [English](README.md) · [架构图](docs/02-architecture.md) · [验收记录](docs/05-verification.md) · [安全边界](SECURITY.md)
 
@@ -17,7 +17,7 @@ PersonaLab 用真实 Chromium 验证网页上的任务路径。你可以编写�
 在已有项目目录里可以跳过克隆和切换目录。以下命令适用于 Windows PowerShell。
 
 ```powershell
-git clone --branch feature/persona-lab-v2 https://github.com/Bruce666-ppp/PersonaLab.git
+git clone --branch feature/persona-lab-v2-1 https://github.com/Bruce666-ppp/PersonaLab.git
 Set-Location PersonaLab
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -53,6 +53,8 @@ macOS 或 Linux 请按[英文安装说明](README.md#quick-start)激活虚拟环
 - 可复制已有任务再修改。选择重跑时请核对当前画像配置。比较结果时检查网络、环境、页面版本等变化，避免把时间差直接归因于设计。
 
 ## 模型与预算
+
+V2.1 仅允许本地验证，云端推理禁用。参阅 [实验说明](docs/v2.1/USER_GUIDE.md)。下列外部配置仅供旧版本参考。
 
 |模式|能力及限制|
 |---|---|

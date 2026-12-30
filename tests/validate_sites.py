@@ -5,9 +5,9 @@ from test_api import client
 from test_runs import launch, finish
 
 CASES = {
-    "HK-Explorer": "Find an art or design-related activity in Hong Kong for tomorrow afternoon within a budget of HK$150.",
-    "KneeUp": "Understand the purpose of KneeUp and find its research or rehabilitation-related features.",
-    "Wan": "Find an AI-related project and understand the developer's technical capabilities.",
+    "HK-Explorer": "Find an art or design activity tomorrow afternoon under HK$150 and verify booking requirements.",
+    "KneeUp": "Find Research Lab and enter 3D Laboratory. Identify research and features.",
+    "Wan": "Find the PolyBand project details and locate Code or Play.",
 }
 
 
@@ -26,13 +26,13 @@ def validate():
                 "/api/tasks",
                 json={
                     "project_id": project["id"],
-                    "title": name + " · Rule exploration",
+                    "title": name + " · V2.1",
                     "url": url,
                     "allowed_domain": domain,
                     "description": goal,
                     "exploration": "autonomous",
                     "duration": 50,
-                    "max_steps": 6,
+                    "max_steps": 8,
                 },
             ).json()
             paths = launch(c, {"task_id": task["id"], "persona_ids": ids})

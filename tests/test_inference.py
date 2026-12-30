@@ -92,4 +92,4 @@ def test_vision_capability_gate_and_timeout(monkeypatch):
     caps.append("vision")
     with pytest.raises(Blocked, match="unavailable"):
         asyncio.run(model.choose(*args))
-    assert len(requests) == 2
+    assert len(requests) == 1

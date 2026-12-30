@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from playwright.async_api import Error
 
 from .agent import Agent
+from .research import freeze
 from .explore import Explorer
 from .planners import explain_local
 from .evaluation import evaluate, summary, ACTIVE
@@ -20,6 +21,9 @@ class Queue:
     def __init__(self, cfg, store):
         self.cfg, self.store = cfg, store
         self.jobs = {}
+        self.ai_slot = asyncio.Semaphore(1)
+        self.verified = ""
+        self.last_test = None
         self.control = {}
         self.slots = asyncio.Semaphore(cfg.workers)
         self.pdf_lock = asyncio.Semaphore(1)
@@ -58,6 +62,19 @@ class Queue:
             raise Blocked("Model explanation is local-only")
         if data.mode == "EXTERNAL_AI" and (not self.cfg.external or not data.transmit):
             raise Blocked("External AI disabled or sharing not authorized")
+        if data.mode == "EXTERNAL_AI":
+            raise Blocked("Cloud inference blocked by zero-cost policy")
+        if data.mode == "LOCAL_AI":
+            if self.verified != self.cfg.ollama:
+                raise Blocked("Validate local model first")
+            if data.authorized_calls != data.calls * data.repeats * len(data.persona_ids):
+                raise Blocked("Confirm exact request ceiling")
+            if any(self.store.get("run", key)["mode"] == "LOCAL_AI" for key in self.jobs):
+                raise Blocked("Finish the current AI batch first")
+        if data.observation == "vision" and not (
+            data.vision_consent and self.cfg.vision and data.mode == "LOCAL_AI"
+        ):
+            raise Blocked("Local vision consent required")
         task = self.store.get("task", data.task_id)
         origin(task["url"], self.cfg.local)
         people = [self.store.get("persona", pid) for pid in dict.fromkeys(data.persona_ids)]
@@ -68,6 +85,7 @@ class Queue:
                 "run",
                 data.model_dump(exclude={"persona_ids"})
                 | {
+                    **freeze(task, p, data, self.cfg),
                     "batch": batch,
                     "model_name": {
                         "DETERMINISTIC": "Rules",
@@ -103,7 +121,17 @@ class Queue:
         self.store.put("run", r)
 
     async def run(self, r):
+        if r["mode"] == "LOCAL_AI":
+            async with self.ai_slot:
+                await self.execute_run(r)
+        else:
+            await self.execute_run(r)
+
+    async def execute_run(self, r):
         async with self.slots:
+            if r["mode"] == "LOCAL_AI" and self.verified != self.cfg.ollama:
+                self.finish(r, "failed", "Provider verification revoked")
+                return
             r.update(status="running", started=now())
             start = monotonic()
 
@@ -147,7 +175,7 @@ class Queue:
                 status, error = "failed", "Runner error · " + type(e).__name__
             finally:
                 r["elapsed_ms"] = round((monotonic() - start) * 1000)
-                if r["explain"] and status in {"success", "failed"} and r["steps"]:
+                if r["explain"] and status == "success" and r["steps"]:
                     remaining = duration - (monotonic() - start)
                     try:
                         async with asyncio.timeout(max(0, min(10, remaining))):
@@ -158,6 +186,11 @@ class Queue:
                         r["review_error"] = str(e)
                     except Exception:
                         r["review_error"] = "No validated local explanation available"
+                if r["mode"] == "LOCAL_AI" and status in ("failed", "timeout"):
+                    self.verified = ""
+                    for key in list(self.jobs):
+                        if key != r["id"] and self.store.get("run", key)["batch"] == r["batch"]:
+                            self.cancel(key)
                 self.control.pop(r["id"], None)
                 self.finish(r, status, error)
 

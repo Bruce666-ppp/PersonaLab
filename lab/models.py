@@ -33,6 +33,9 @@ class Persona(Input):
     exploration: Note = "Goal oriented"
     interaction: Note = "Pointer"
     familiarity: Note = "Unspecified"
+    reading: Note = "Scan before acting"
+    tolerance: Note = "Reassess once"
+    decision: Note = "Prefer clear labels"
     motivation: Note = "Complete the objective"
 
 
@@ -63,6 +66,27 @@ class Task(Input):
     url: URL
     allowed_domain: Name
     start: Condition | None = None
+    milestone: Condition | None = None
+    allowed_actions: list[
+        Literal[
+            "click",
+            "navigate",
+            "scroll",
+            "select",
+            "fill",
+            "wait",
+            "key",
+            "back",
+            "inspect",
+            "check",
+            "finish",
+            "blocker",
+        ]
+    ] = Field(
+        default_factory=lambda: "click navigate scroll select fill wait key back inspect check finish blocker".split(),
+        min_length=1,
+        max_length=12,
+    )
     exploration: Literal["guided", "autonomous"] = "guided"
     viewport: Literal["1280x800", "390x844", "1440x900"] = "1280x800"
     language: Literal["en", "zh-CN", "zh-TW"] = "en"
@@ -101,6 +125,9 @@ class Task(Input):
 
 
 class Launch(Input):
+    authorized_calls: int = Field(0, ge=0, le=600)
+    observation: Literal["text", "vision"] = "text"
+    vision_consent: bool = False
     task_id: Name
     persona_ids: list[Name] = Field(min_length=1, max_length=5)
     mode: Mode = "DETERMINISTIC"

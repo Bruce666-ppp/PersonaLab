@@ -26,7 +26,12 @@ def test_cloud_budget_and_forget(tmp_path, monkeypatch):
         }
         assert c.put(url, json=opts).json() == {"external": True}
         assert opts["key"] not in c.get("/api/health").text
-        assert c.post(url + "/test/EXTERNAL_AI").json() == {"structured": True}
+        assert c.post(url + "/test/EXTERNAL_AI").status_code == 422
+        c.app.state.queue.spend()
+        import pytest
+
+        with pytest.raises(providers.Blocked):
+            c.app.state.queue.spend()
         assert c.post(url + "/test/EXTERNAL_AI").status_code == 422
         assert not c.delete(url).json()["external"]
         assert c.post(url + "/test/EXTERNAL_AI").status_code == 422

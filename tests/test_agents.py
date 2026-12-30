@@ -44,7 +44,8 @@ def test_bounded_planners(monkeypatch):
     monkeypatch.setattr(adapter, "request", invalid)
     with pytest.raises(Blocked, match="invalid JSON"):
         asyncio.run(adapter.choose(actions, obs, None))
-    assert run["calls_used"] == 2
+    assert run["calls_used"] == 1
+    run["calls"] = 2
     for invalid in ['{"index":0,"basis":"goal","script":"inject"}', '{"index":"1","basis":"goal"}']:
         with pytest.raises(ValueError):
             Decision.model_validate_json(invalid)

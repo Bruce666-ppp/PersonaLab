@@ -2,7 +2,7 @@
 
 ## Windows
 
-1. 新电脑安装 Python 3.12、Node.js 24 和 Git。在命令行运行 `git clone -b feature/persona-lab-v2 https://github.com/Bruce666-ppp/PersonaLab.git`，打开克隆目录。已有完整工作区可直接使用。
+1. 新电脑安装 Python 3.12、Node.js 24 和 Git。在命令行运行 `git clone -b feature/persona-lab-v2-1 https://github.com/Bruce666-ppp/PersonaLab.git`，打开克隆目录。已有完整工作区可直接使用。
 2. 首次双击 `Setup-PersonaLab.bat`。等待 Ready。安装需要联网，虚拟环境与浏览器位于项目的 .venv。更新前端后重新运行安装脚本。
 3. 日常双击 `Start-PersonaLab.bat`，打开 [工作台](http://127.0.0.1:8000/)。重复启动会复用已有实例。仅自带测试站获准使用回环端口 8765。结束时双击 `Stop-PersonaLab.bat`，保留数据库与证据。
 4. 若端口被占用，请检查 8000 和 8765 的占用程序。脚本不会结束其他程序。若浏览器没有打开，请手动访问上面的地址。启动错误见 .lab/desktop.log。公开官网无法代替本机服务。
@@ -25,7 +25,7 @@ Persona Library 可按策略关键词生成草稿并编辑，支持单个 JSON �
 
 Settings 自动查询本机 Ollama 的前 12 个模型。选择已安装的本地模型后应用并测试连接。只有 /api/show 宣告支持视觉时才可使用已启用的本地图片输入。结构化响应通过一次实际请求检查。不开启自动下载。
 
-云端填写可信 HTTPS Base URL（通常以 /v1 结尾）、模型、密钥与每日调用上限。应用设置将替换进程内配置，重启后失效。连接测试会消耗一次调用。外部运行仍需单独授权文本分享。清除凭证后请同时检查环境变量，防止重启时恢复。请勿在共享电脑上配置密钥。
+V2.1 禁止外部推理。以下仅为 V2 历史说明。云端填写可信 HTTPS Base URL（通常以 /v1 结尾）、模型、密钥与每日调用上限。应用设置将替换进程内配置，重启后失效。连接测试会消耗一次调用。外部运行仍需单独授权文本分享。清除凭证后请同时检查环境变量，防止重启时恢复。请勿在共享电脑上配置密钥。
 
 ## Screenshots
 

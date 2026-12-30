@@ -4,7 +4,7 @@ import { api } from "./data";
 import { Avatar } from "./art";
 type Draft = Record<string, string>;
 const keys =
-  "name age_range literacy knowledge language accessibility attention pressure risk exploration interaction familiarity motivation goals constraints assumptions".split(
+  "name age_range literacy knowledge language accessibility attention pressure risk exploration interaction familiarity motivation goals constraints assumptions reading tolerance decision".split(
     " ",
   );
 function payload(p: Draft) {
@@ -14,9 +14,9 @@ export default function Library({ w, t, perform, busy }: Omit<Props, "open">) {
   const [d, D] = useState<Draft>(),
     [desc, S] = useState("");
   const labels = t(
-    "Name,Age range,Digital literacy,Domain knowledge,Language,Accessibility,Attention,Time pressure,Risk tolerance,Exploration,Interaction,Familiarity,Motivation,Goals,Constraints,Assumptions",
-    "名称,年龄,数字素养,领域知识,语言,无障碍,注意力,时间压力,风险承受,探索偏好,交互偏好,熟悉度,动机,目标,限制,假设",
-    "名稱,年齡,數位素養,領域知識,語言,無障礙,注意力,時間壓力,風險承受,探索偏好,互動偏好,熟悉度,動機,目標,限制,假設",
+    "Name,Age range,Digital literacy,Domain knowledge,Language,Accessibility,Attention,Time pressure,Risk tolerance,Exploration,Interaction,Familiarity,Motivation,Goals,Constraints,Assumptions,Reading preference,Error tolerance,Decision preference",
+    "名称,年龄,数字素养,领域知识,语言,无障碍,注意力,时间压力,风险承受,探索偏好,交互偏好,熟悉度,动机,目标,限制,假设,阅读偏好,容错,决策偏好",
+    "名稱,年齡,數位素養,領域知識,語言,無障礙,注意力,時間壓力,風險承受,探索偏好,互動偏好,熟悉度,動機,目標,限制,假設,閱讀偏好,容錯,決策偏好",
   ).split(",");
   if (d)
     return (

@@ -33,6 +33,8 @@ def render(r, folder):
     img{{width:100%;border:1px solid #ccd6df}}article,pre{{padding:16px;background:#f1f6f7;white-space:pre-wrap;margin:12px 0}}
     article{{white-space:normal;break-inside:avoid}}pre{{font-size:12px}}a{{color:#126358}}@page{{size:A4;margin:14mm}}
     </style></head><body><header>PersonaLab / UX study · {r["mode"]}<h1>{escape(r["task"]["title"])}</h1>{r["created"]} · {r["id"]}</header>
+    <p>AI 虚拟用户实验不能替代真实人类参与者研究，也不能单独证明网站的实际可用性或真实用户体验。</p>
+    <pre>{dump(dict(source=r.get("source"), questions=r.get("questions"), version=r.get("code_version"), model=r.get("model_name"), observation=r.get("observation"), persona_version=r.get("persona_version")))}</pre>
     <h2>Executive summary</h2><p>{escape(r["summary"])}</p>
     <h2>Task results</h2><pre>{dump(r["metrics"])}</pre>
     <h2>Detected issues and recommendations</h2>{findings or "<p>No issues detected by these checks.</p>"}

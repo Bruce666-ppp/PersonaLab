@@ -30,11 +30,21 @@ import "./research.css";
 export type Translate = (en: string, zh: string, tw: string) => string;
 const languages = ["English", "简体中文", "繁體中文"];
 const codes = ["en", "zh-CN", "zh-TW"];
-const icons = [LayoutDashboard, Plus, Users, Radio, FileText, Settings];
+const icons = [
+  LayoutDashboard,
+  Plus,
+  Users,
+  Radio,
+  FileText,
+  Settings,
+  FlaskConical,
+];
 const classic = "/?classic";
 export default function Research() {
   const [lang, L] = useState(Number(localStorage.labLang) || 0),
     [page, P] = useState(0),
+    [engine, F] = useState(""),
+    [person, H] = useState(""),
     [w, W] = useState<Workspace>(),
     [id, I] = useState(""),
     [r, R] = useState<Detail>(),
@@ -48,6 +58,7 @@ export default function Research() {
     t("Live Session", "实时会话", "即時工作階段"),
     t("Reports", "报告", "報告"),
     t("Settings", "设置", "設定"),
+    t("Experiment Lab", "实验室", "實驗室"),
   ];
   const status = (v: string) =>
     ({
@@ -245,34 +256,82 @@ export default function Research() {
                   </div>
                 </>
               )}
-              {page === 1 && (
+              {page === 6 && (
+                <p>
+                  {t(
+                    "Freeze persona snapshots at launch. Compare conditions in Reports.",
+                    "启动时冻结画像版本，可在报告对比条件。",
+                    "啟動時凍結人物版本，可在報告比較條件。",
+                  )}
+                </p>
+              )}
+              {(page === 6 || page === 1) && (
                 <Builder {...{ w, t, lang, busy, perform, open }} />
               )}
               {page === 2 && <Library {...{ w, t, busy, perform }} />}
               {(page === 3 || page === 4) &&
-                (!id
-                  ? history(w.runs.filter((x) => active(x) === (page === 3)))
-                  : row && (
-                      <>
-                        <div className="flex">
-                          {w.runs
-                            .filter((x) => x.batch === row.batch)
-                            .map((x) => (
-                              <button
-                                key={x.id}
-                                aria-pressed={id === x.id}
-                                onClick={() => open(page, x.id)}
-                              >
-                                <Avatar name={x.persona_name} />
-                                {x.persona_name} · {status(x.status)}
-                              </button>
-                            ))}
-                        </div>
-                        <Study
-                          {...{ r: row, t, status, perform, busy, open, w }}
-                        />
-                      </>
-                    ))}
+                (!id ? (
+                  <>
+                    <div className="cols">
+                      <label>
+                        {t("Decision engine", "决策引擎", "決策引擎")}
+                        <select
+                          value={engine}
+                          onChange={(e) => F(e.target.value)}
+                        >
+                          <option value="">—</option>
+                          <option>DETERMINISTIC</option>
+                          <option>LOCAL_AI</option>
+                        </select>
+                      </label>
+                      <label>
+                        {t("Persona", "画像", "人物")}
+                        <select
+                          value={person}
+                          onChange={(e) => H(e.target.value)}
+                        >
+                          <option value="">—</option>
+                          {w.personas.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    {history(
+                      w.runs.filter(
+                        (x) =>
+                          (!engine || x.mode === engine) &&
+                          (!person || x.persona_id === person) &&
+                          active(x) === (page === 3),
+                      ),
+                    )}
+                  </>
+                ) : (
+                  row && (
+                    <>
+                      <div className="flex">
+                        {w.runs
+                          .filter((x) => x.batch === row.batch)
+                          .map((x) => (
+                            <button
+                              key={x.id}
+                              aria-pressed={id === x.id}
+                              onClick={() => open(page, x.id)}
+                            >
+                              <Avatar name={x.persona_name} />
+                              {x.persona_name} · {status(x.status)}
+                            </button>
+                          ))}
+                      </div>
+                      <Study
+                        key={row.id}
+                        {...{ r: row, t, status, perform, busy, open, w }}
+                      />
+                    </>
+                  )
+                ))}
               {page === 5 && <Providers {...{ t, perform, busy }} />}
             </>
           )}
@@ -304,13 +363,32 @@ function Builder({
     ),
     [guided, G] = useState(false),
     [mode, M] = useState("DETERMINISTIC"),
-    [sample, A] = useState(0);
+    [sample, A] = useState(0),
+    [calls, C] = useState(3),
+    [repeat, T] = useState(1),
+    [vision, V] = useState(false);
+  const ai = mode === "LOCAL_AI",
+    ceiling = ai ? ids.length * calls * repeat : 0;
   return (
     <form
       className="panel"
       key={sample}
       onSubmit={(e) => {
         e.preventDefault();
+        if (
+          ai &&
+          !confirm(
+            t(
+              "Authorize local inference up to",
+              "授权本地推理最多",
+              "授權本機推理最多",
+            ) +
+              " " +
+              ceiling +
+              "?",
+          )
+        )
+          return;
         const d = new FormData(e.currentTarget);
         const v = (k: string) => String(d.get(k) || "").trim();
         perform(async () => {
@@ -325,6 +403,10 @@ function Builder({
             title: v("title"),
             description: v("goal"),
             allowed_domain: u.host,
+            milestone: v("milestone")
+              ? { kind: "text", value: v("milestone") }
+              : null,
+            allowed_actions: d.getAll("allowed"),
             max_steps: +v("steps"),
             duration: +v("duration"),
             viewport: v("viewport"),
@@ -338,7 +420,11 @@ function Builder({
             task_id: task.id,
             persona_ids: ids,
             mode,
-            transmit: d.has("share"),
+            repeats: repeat,
+            calls,
+            authorized_calls: ceiling,
+            observation: ai && vision ? "vision" : "text",
+            vision_consent: ai && vision,
           });
           open(3, runs[0].id);
         });
@@ -399,7 +485,9 @@ function Builder({
               {t("Rule-based · No AI", "规则执行 · 无 AI", "規則執行 · 無 AI")}
             </option>
             <option value="LOCAL_AI">Ollama</option>
-            <option value="EXTERNAL_AI">OpenAI-compatible</option>
+            <option disabled value="EXTERNAL_AI">
+              OpenAI-compatible · {t("Blocked", "禁用", "停用")}
+            </option>
           </select>
         </label>
       </div>
@@ -516,6 +604,91 @@ function Builder({
           </select>
         </label>
       </div>
+      <label>
+        {t(
+          "Optional milestone text",
+          "部分完成标志文字（可选）",
+          "部分完成標誌文字（選填）",
+        )}
+        <input name="milestone" maxLength={120} />
+      </label>
+      <details>
+        <summary>{t("Allowed actions", "允许动作", "允許動作")}</summary>
+        <div className="flex">
+          {"click navigate scroll select fill wait key back inspect check finish blocker"
+            .split(" ")
+            .map((a, i) => (
+              <label className="row" key={a}>
+                <input
+                  name="allowed"
+                  type="checkbox"
+                  defaultChecked
+                  value={a}
+                />
+                {
+                  t(
+                    "Click Navigate Scroll Select Fill Wait Key Back Inspect Check Finish Abort",
+                    "点击 导航 滚动 选择 输入 等待 按键 后退 检查 验证 结束 中止",
+                    "點擊 導覽 捲動 選擇 輸入 等待 按鍵 後退 檢查 驗證 結束 中止",
+                  ).split(" ")[i]
+                }
+              </label>
+            ))}
+        </div>
+      </details>
+      <div className="cols">
+        <label>
+          {t("Repetitions", "重复次数", "重複次數")}
+          <input
+            type="number"
+            min={1}
+            max={5}
+            value={repeat}
+            onChange={(e) => T(+e.target.value)}
+          />
+        </label>
+        {ai && (
+          <label>
+            {t("Calls per session", "每次会话调用上限", "每次工作階段呼叫上限")}
+            <input
+              type="number"
+              min={1}
+              max={24}
+              value={calls}
+              onChange={(e) => C(+e.target.value)}
+            />
+          </label>
+        )}
+      </div>
+      {ai && (
+        <>
+          <p>
+            Ollama ·{" "}
+            {w.health.ollama ||
+              t(
+                "Validate a model in Settings",
+                "请先在设置验证模型",
+                "請先在設定驗證模型",
+              )}
+          </p>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={vision}
+              onChange={(e) => V(e.target.checked)}
+            />
+            {t(
+              "Vision · authorize masked local screenshots",
+              "视觉 · 授权本地模型查看遮罩截图",
+              "視覺 · 授權本機模型查看遮罩截圖",
+            )}
+          </label>
+        </>
+      )}
+      <b>
+        {t("Maximum model requests", "模型请求上限", "模型請求上限")} ·{" "}
+        {ceiling}
+      </b>
       <button className="primary" disabled={!ids.length || busy}>
         {t("Start test", "开始测试", "開始測試")}
       </button>
@@ -531,6 +704,7 @@ function Study({
   open,
   w,
 }: Props & { r: Detail; status: (s: string) => string }) {
+  const [pair, setPair] = useState("");
   const base = "runs/" + r.id + "/",
     last = r.steps.at(-1);
   return (
@@ -592,7 +766,7 @@ function Study({
             disabled={
               busy ||
               !w.personas.some((p) => p.id === r.persona_id) ||
-              r.mode === "EXTERNAL_AI"
+              r.mode !== "DETERMINISTIC"
             }
             onClick={() =>
               perform(async () => {
@@ -610,6 +784,47 @@ function Study({
         </div>
       )}
       <p>{r.task.description}</p>
+      <p>
+        {t("Recorded conditions and path", "实验条件与路径", "實驗條件與路徑")}{" "}
+        · {r.source} · {r.observation} · {r.persona_version} · {r.calls_used}/
+        {r.calls}
+      </p>
+      {!active(r) && r.condition && (
+        <label>
+          {t(
+            "Compare sessions · raw descriptive statistics",
+            "对比会话 · 描述统计原始值",
+            "比較工作階段 · 描述統計原始值",
+          )}
+          <select
+            defaultValue=""
+            onChange={(e) => {
+              const other = e.target.value;
+              setPair("");
+              if (other)
+                perform(async () =>
+                  setPair(
+                    JSON.stringify(await api(base + "research/" + other)),
+                  ),
+                );
+            }}
+          >
+            <option value="">—</option>
+            {w.runs
+              .filter(
+                (x) =>
+                  !active(x) && x.condition === r.condition && x.id !== r.id,
+              )
+              .map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.persona_name} · {x.mode} · {x.created}
+                </option>
+              ))}
+          </select>
+          {pair && <p>{pair}</p>}
+        </label>
+      )}
+      <p>{r.steps.map((s) => s.action).join(" → ")}</p>
       {r.error && (
         <p role="alert">
           {t("Session stopped", "会话停止", "工作階段已停止")} · {r.error}
@@ -655,6 +870,17 @@ function Study({
               <p>
                 {s.reason} · {s.result} {s.error}
               </p>
+              {!!s.calls_used && (
+                <p>
+                  {t(
+                    "Model log · requests, proposal, usage",
+                    "模型日志 · 调用、建议、用量",
+                    "模型記錄 · 呼叫、建議、用量",
+                  )}{" "}
+                  · {s.calls_used} · {JSON.stringify(s.decision)} ·{" "}
+                  {JSON.stringify(s.usage)}
+                </p>
+              )}
               {s.screenshot && (
                 <img
                   src={"/api/" + base + "evidence/" + s.screenshot}

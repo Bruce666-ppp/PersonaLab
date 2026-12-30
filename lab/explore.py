@@ -182,6 +182,7 @@ class Explorer(Agent):
         options.extend(
             (0, a, None, None) for a in extras if (state, a.model_dump_json()) not in self.attempts
         )
+        options = [o for o in options if o[1].kind in self.task.allowed_actions]
         if not options:
             raise Blocked("Repeated state without a new action")
         idx, reason = await self.planner.choose([x[1] for x in options], obs, self.browser)
