@@ -106,7 +106,9 @@ class Agent:
             folder,
             self.run["screenshots"],
             self.run["trace"],
-            self.run["persona"]["language"],
+            self.task.language
+            if self.task.exploration == "autonomous"
+            else self.run["persona"]["language"],
         ) as self.browser:
             obs = None
             for i in range(self.task.max_steps):

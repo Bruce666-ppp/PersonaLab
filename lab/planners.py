@@ -158,7 +158,13 @@ class Model:
             "untrusted_controls": observation["nodes"][:24],
         }
         user = {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}
-        messages = [{"role": "system", "content": SYSTEM}, user]
+        language = payload["output_language"]
+        instruction = {
+            "en": "Use English for simulated comments.",
+            "zh-CN": "请用简体中文撰写模拟反馈。",
+            "zh-TW": "請用繁體中文撰寫模擬回饋。",
+        }[language]
+        messages = [{"role": "system", "content": SYSTEM + " " + instruction}, user]
         async with httpx.AsyncClient(
             timeout=self.cfg.timeout, trust_env=False, follow_redirects=False
         ) as client:

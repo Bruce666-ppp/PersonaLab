@@ -38,3 +38,38 @@ def test_unverified_dangerous_page(tmp_path, site):
         assert r["status"] == "review" and not r["metrics"]["success"]
         assert not any(s["action"] in ("click", "navigate", "fill") for s in r["steps"])
         assert len(r["steps"]) < r["task"]["max_steps"]
+
+
+def test_mock_model_chooses_new_controls(tmp_path, site, monkeypatch):
+    import json
+    from lab.planners import Model
+
+    observed = []
+
+    async def decide(self, client, messages):
+        data = json.loads(messages[-1]["content"])
+        options = data["allowed"]
+        wanted = ["fill", "click", "navigate"][len(observed)]
+        observed.append(options)
+        return json.dumps(
+            {
+                "index": next(i for i, a in enumerate(options) if a["kind"] == wanted),
+                "basis": "goal",
+                "feedback": {
+                    "expected": "Trail",
+                    "noticed": "Control",
+                    "confused": "",
+                    "choice": "Search",
+                    "blocker": "",
+                },
+            }
+        )
+
+    monkeypatch.setattr(Model, "request", decide)
+    with client(tmp_path, local=site, ollama="fixture", vision=False) as c:
+        data = setup(
+            c, site, steps=[], exploration="autonomous", description="Find the Atlas trail"
+        )
+        r = finish(c, launch(c, {**data, "mode": "LOCAL_AI"})[0])
+        assert r["status"] == "success" and len(r["feedback"]) == 3
+        assert "Open Atlas" not in str(observed[0]) and "Open Atlas" in str(observed[-1])

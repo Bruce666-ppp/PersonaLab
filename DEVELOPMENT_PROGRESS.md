@@ -28,3 +28,6 @@ Two Chromium tests passed including HTML, PDF, CSV and JSON assertions. Added a 
 
 ## Phase 08 · Validate three public sites and reduce redundant navigation
 Three personas per site, six observations per final run, 54 local captures. Rule-based only. HK Explorer reached tomorrow, art and design controls after fixing visible label matching. Budget and availability unverified. KneeUp reached Research Lab. Wan reached project pages. No human comprehension or AI completion claim. Nine end states require review. All attempts retained locally. Next run QA.
+
+## Phase 09 · Exercise research UI, model-selected controls and Windows installation
+First full pass had four failures. Fixed legacy default viewport and accessible name lookup. Final Pytest 52 passed, Vitest 2 passed. TypeScript, ESLint, Ruff, both builds and Windows setup/start/reuse/stop passed. Captured eight required views and a mobile layout locally. Next document alpha limits and review publication.

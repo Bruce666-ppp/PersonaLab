@@ -77,6 +77,11 @@ def render(rows, folder, h):
     for a in rows:
         body += f'<p>{safe(a["persona"]["name"])} · {h[4]} <meter max="{task["max_steps"]}" value="{len(a["steps"])}"></meter> {len(a["steps"])}</p>'
     body += f"<h2>{h[9]}</h2>"
+    body += [
+        "Critical · immediate safety impact. Major · blocked action. Moderate · needs investigation. Minor · recovered. Observation · context only.",
+        "严重 · 即时安全影响。重大 · 操作受阻。中等 · 有待调查。轻微 · 已恢复。观察 · 仅供参考。",
+        "嚴重 · 即時安全影響。重大 · 操作受阻。中等 · 有待調查。輕微 · 已恢復。觀察 · 僅供參考。",
+    ][{"en": 0, "zh-CN": 1, "zh-TW": 2}[task.get("language", "en")]]
     findings = [(a, i) for a in rows for i in a["issues"]]
     for a, i in sorted(
         findings,

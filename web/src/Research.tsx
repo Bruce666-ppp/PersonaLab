@@ -81,6 +81,7 @@ export default function Research() {
         const row = id ? await api<Detail>("runs/" + id) : undefined;
         if (alive) {
           W(data);
+          E((old) => (old.startsWith("Connection lost") ? "" : old));
           R(row);
         }
       } catch {
@@ -541,8 +542,8 @@ function Study({
         <b>{status(r.status)}</b>
       </div>
       <p>
-        {r.mode} · {r.steps.length}/{r.task.max_steps} · {seconds(r.elapsed_ms)}{" "}
-        · {last?.dom?.url || r.task.url}
+        {r.mode} · {r.model_name} · {r.steps.length}/{r.task.max_steps} ·{" "}
+        {seconds(r.elapsed_ms)} · {last?.dom?.url || r.task.url}
       </p>
       {active(r) ? (
         <div className="flex">
@@ -576,11 +577,17 @@ function Study({
         </div>
       ) : (
         <div className="flex">
-          {w.runs.some(x=>x.batch===r.batch&&active(x))?t("Waiting for batch","等待其他画像","等待其他人物"):["html", "json", "csv", "pdf"].map((f) => (
-            <a className="button" key={f} href={"/api/" + base + "study." + f}>
-              {f.toUpperCase()}
-            </a>
-          ))}
+          {w.runs.some((x) => x.batch === r.batch && active(x))
+            ? t("Waiting for batch", "等待其他画像", "等待其他人物")
+            : ["html", "json", "csv", "pdf"].map((f) => (
+                <a
+                  className="button"
+                  key={f}
+                  href={"/api/" + base + "study." + f}
+                >
+                  {f.toUpperCase()}
+                </a>
+              ))}
           <button
             disabled={
               busy ||
@@ -602,8 +609,41 @@ function Study({
           </button>
         </div>
       )}
-      {r.error && <p role="alert">{r.error}</p>}
-      {!active(r)&&<div className="panel card"><h2>{t("Persona comparison","画像对比","人物比較")}</h2>{w.runs.filter(x=>x.batch===r.batch).map(x=><div key={x.id} className="flex"><b>{x.persona_name}</b><span>{status(x.status)} · {seconds(x.elapsed_ms)} · {x.step_count} {t("steps","步","步")} · {x.metrics.errors??"—"} {t("errors","错误","錯誤")}</span></div>)}<small>AI-generated personas and simulated behavior are not substitutes for empirical human-subject usability research.</small></div>}
+      <p>{r.task.description}</p>
+      {r.error && (
+        <p role="alert">
+          {t("Session stopped", "会话停止", "工作階段已停止")} · {r.error}
+        </p>
+      )}
+      {r.feedback?.map((f) => (
+        <p key={f.step}>
+          {t("Simulated feedback", "模拟反馈", "模擬回饋")} #{f.step} ·{" "}
+          {[f.expected, f.noticed, f.confused, f.choice, f.blocker]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      ))}
+      {!active(r) && (
+        <div className="panel card">
+          <h2>{t("Persona comparison", "画像对比", "人物比較")}</h2>
+          {w.runs
+            .filter((x) => x.batch === r.batch)
+            .map((x) => (
+              <div key={x.id} className="flex">
+                <b>{x.persona_name}</b>
+                <span>
+                  {status(x.status)} · {seconds(x.elapsed_ms)} · {x.step_count}{" "}
+                  {t("steps", "步", "步")} · {x.metrics.errors ?? "—"}{" "}
+                  {t("errors", "错误", "錯誤")}
+                </span>
+              </div>
+            ))}
+          <small>
+            AI-generated personas and simulated behavior are not substitutes for
+            empirical human-subject usability research.
+          </small>
+        </div>
+      )}
       <div className="study">
         <div>
           <h2>{t("Step captures", "步骤截图", "步驟截圖")}</h2>

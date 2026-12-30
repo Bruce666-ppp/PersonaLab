@@ -119,3 +119,51 @@ def test_manual_project_task_and_persona(ui, site):
     expect(ui.get_by_text("Custom Reader", exact=True)).to_be_visible()
     ui.reload()
     expect(ui.get_by_text("Trail lookup", exact=True)).to_be_visible()
+
+
+def test_research_workspace(ui):
+    ui.goto(ui.url.split("?")[0])
+
+    def button(label):
+        return ui.get_by_role("button", name=label, exact=True).first
+
+    def preview(name):
+        if folder := os.environ.get("LAB_V2_PREVIEWS"):
+            ui.screenshot(path=Path(folder) / (name + ".png"), full_page=True)
+        assert ui.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+    ui.get_by_role("button", name="Design a test").wait_for()
+    preview("03-overview")
+    ui.get_by_label("Language", exact=True).select_option("1")
+    button("画像库").click()
+    ui.get_by_label("Language", exact=True).select_option("2")
+    button("人物誌庫").wait_for()
+    ui.get_by_label("Language", exact=True).select_option("0")
+    button("Edit").wait_for()
+    preview("05-personas")
+    button("Settings").click()
+    button("Apply settings").wait_for(timeout=15000)
+    preview("08-settings")
+    button("New Test").click()
+    ui.get_by_text("Load offline example", exact=False).click()
+    ui.get_by_label("Allow fictional input", exact=False).check()
+    button("Older Beginner").click()
+    preview("04-new-test")
+    ui.set_viewport_size({"width": 390, "height": 844})
+    preview("04-mobile")
+    ui.set_viewport_size({"width": 1440, "height": 980})
+    button("Start test").click()
+    ui.locator(".study img").first.wait_for(timeout=30000)
+    preview("06-live")
+    ui.get_by_text("Persona comparison", exact=True).wait_for(timeout=45000)
+    ui.get_by_role("link", name="CSV").wait_for(timeout=45000)
+    expect(ui.locator(".study img")).to_have_count(4)
+    button("Reports").click()
+    ui.locator(".records button").first.click()
+    ui.get_by_role("link", name="HTML").wait_for()
+    preview("07-report")
+    with ui.expect_download() as file:
+        ui.get_by_role("link", name="CSV").click()
+    assert file.value.suggested_filename.endswith(".csv")
+    ui.reload()
+    expect(ui.locator(".records button")).to_have_count(2)

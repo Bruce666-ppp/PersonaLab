@@ -108,6 +108,8 @@ export type Detail = Omit<Run, "title" | "persona_name" | "step_count"> & {
   task: Task;
   persona: Persona;
   issues: Issue[];
+  feedback?: {step:number;expected:string;noticed:string;confused:string;choice:string;blocker:string}[];
+  model_name?:string;
   review_error?: string;
   steps: Step[];
   limitations?: string[];
