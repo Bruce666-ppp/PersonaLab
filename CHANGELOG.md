@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0-alpha.1 · Goal-Driven Usability Testing
+
+- Require action, state transition and destination evidence for navigation. Retain initial information checks.
+- Rank live targets using normalized entity, visible name, accessible labels, link path and editable strategies. Optional local goal suggestions require separate confirmation.
+- Add stability sampling, blocked resource counts, per-step checks and designer-facing summaries.
+- Add Quick Start, five templates and browser regression coverage. Preserve V2.1 snapshots and exports.
+
+
 ## 2.0.0-alpha.1 · Unreleased
 
 - Added Windows setup, start and stop scripts, a public simulated demo and a multilingual research workspace.

@@ -133,6 +133,86 @@ def evaluate(run):
             evidence_type=category,
             description=issue["title"],
         )
+    nav = run.get("goal", {}).get("intent") == "navigation"
+    initial = (steps[0].get("dom") or {}) if steps else {}
+    entity = run.get("goal", {}).get("entity", "")
+    restricted = any((s["dom"] or {}).get("blocked") for s in steps)
+    run["verification"] = {
+        "status": run["status"],
+        "initial_match_risk": bool(
+            nav and entity and entity.casefold() in initial.get("text", "").casefold()
+        ),
+        "evidence_step": len(steps) if steps else None,
+        "checks": steps[-1]["checks"] if steps else {},
+        "render_limited": restricted,
+    }
+    run["route"] = [
+        s["target"]
+        for s in steps
+        if s["action"] in ("click", "navigate", "select", "fill") and not s["error"]
+    ]
+    zh = run["task"].get("language", "en") != "en"
+
+    def tr(en, cn):
+        return cn if zh else en
+
+    brief = []
+    if nav and steps:
+        if run["verification"]["initial_match_risk"]:
+            brief.append(
+                tr(
+                    "The starting page already showed the target. Require both activation and a destination check.",
+                    "首页已出现目标文字。应同时核验实际点击及到达状态。",
+                )
+            )
+        choice = next(
+            (s for s in steps if s["action"] in ("click", "navigate") and s.get("candidates")), None
+        )
+        if choice:
+            matches = list(
+                dict.fromkeys(c["label"] for c in choice["candidates"] if c["relevance"] >= 82)
+            )
+            if len(matches) > 1:
+                brief.append(
+                    tr("Observation · multiple matching labels", "观察事实 · 有多个匹配标签")
+                    + " · "
+                    + " / ".join(matches[:4])
+                    + f" (#{choice['id']})"
+                )
+                brief.append(
+                    tr(
+                        "Design hypothesis · users may expect different destinations. Check that equivalent links lead to the same place and ask participants to predict each destination before clicking.",
+                        "设计假设 · 用户可能预期不同的目的地。请核对同义入口是否指向同一页面，复测时请参与者在点击前预测各入口去向。",
+                    )
+                )
+        if run["status"] == "success":
+            brief.append(
+                tr("Verified in the browser", "浏览器已验证")
+                + " · "
+                + (steps[-1]["dom"] or {}).get("url", "")
+            )
+        else:
+            brief.append(
+                tr(
+                    "Compare the final URL and heading against the target. Retest after checking the accessible label and link destination.",
+                    "请将最后网址、标题与目标对照，检查无障碍名称与链接指向后复测。",
+                )
+            )
+    if restricted:
+        brief.append(
+            tr(
+                "Environment limit · blocked resources may change layout. Verify on an authorized full rendering before changing the design.",
+                "环境限制 · 资源拦截可能改变布局。调整设计前先在完整授权环境对照复测。",
+            )
+        )
+    run["brief"] = brief
+    for issue in run["issues"]:
+        issue["strategy"] = run["persona"]["strategy"]
+        issue["retest"] = (
+            "Repeat with the same goal and viewport. Check the cited control and compare the resulting destination."
+        )
+        if restricted:
+            issue["confidence"] = "Limited · restricted rendering"
     run["summary"] = (
         f"{run['persona']['name']} · {run['status']} after {len(steps)} recorded steps. {run['error']}".strip()
     )

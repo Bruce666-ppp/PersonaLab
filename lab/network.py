@@ -132,6 +132,7 @@ class Gate:
         self.local = local
         self.error = ""
         self.count = self.size = self.blocked = 0
+        self.categories = {}
         self.slots = asyncio.Semaphore(5)
 
     async def handle(self, route):
@@ -153,6 +154,8 @@ class Gate:
             return
         except Exception as e:
             self.blocked += 1
+            kind = getattr(req, "resource_type", "unknown")
+            self.categories[kind] = self.categories.get(kind, 0) + 1
             if req.is_navigation_request():
                 self.error = (
                     str(e) if isinstance(e, Blocked) else "Target unavailable or TLS/DNS error"

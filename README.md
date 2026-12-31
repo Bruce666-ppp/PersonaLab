@@ -8,7 +8,11 @@ An open-source, local-first AI usability testing platform that simulates diverse
 
 [中文说明](README_CN.md) · [Architecture](docs/02-architecture.md) · [Verification](docs/05-verification.md) · [Security](SECURITY.md)
 
-**2.1.0-alpha.1** · [Research validation](docs/v2.1/FINAL_DELIVERY_REPORT.md) · [Experiment guide](docs/v2.1/USER_GUIDE.md)
+**2.2.0-alpha.1 · Goal-Driven Usability Testing** · [Quick Start / 新手入门](docs/V2.2_QUICK_START.md) · [Validation](docs/V2.2_VALIDATION_REPORT.md) · [Limits](docs/V2.2_KNOWN_LIMITATIONS.md)
+
+Choose New Test → KneeUp · Research Lab on the local workstation. The template requires activation and a stable destination with matching path, title and text. Inspect candidate ranking, verification checks and evidence per step. Rule matching uses templates and aliases. No cloud inference. Existing installations need a rebuild, no new dependencies.
+
+**V2.1 background** · [Research validation](docs/v2.1/FINAL_DELIVERY_REPORT.md) · [Experiment guide](docs/v2.1/USER_GUIDE.md)
 
 Experiment Lab freezes persona snapshots, records decision provenance and supports repeat runs, action restrictions, optional milestones and paired path statistics. Use Settings → Model Diagnostics to inspect an existing local Ollama model. Apply settings and explicitly authorize one structured probe before a bounded session. Vision needs separate consent. This build blocks external inference regardless of configuration. No automatic downloads, paid fallback or inference retries. Nine rule sessions ran. Real AI and vision are unverified. Simulated users cannot establish real usability.
 
@@ -51,7 +55,7 @@ Open [the workspace](http://127.0.0.1:8000). On Linux you may need Playwright's 
 
 Open [Advanced editor](http://127.0.0.1:8000/?classic). Use **新建项目** to enter an authorized canonical URL. For a local development server, explicitly set `LAB_LOOPBACK=http://127.0.0.1:5173` in the process environment before starting the app without the demo switch. Use the numeric host and matching port. Never allow the PersonaLab control port. Choose **新建任务** to define the starting state, allowed actions, optional failure check, limits and the required outcome. Copy a task to edit its steps without changing historical runs.
 
-Actions accept an exact text label, a simple `#id` or a single `.class` where applicable. Navigation waits take an exact site-relative path. The available inputs are built-in fictional strings. Success checks support visible body text, a visible element, a path or title text. The first observed success ends the session. Use a condition unique to the intended final state. A description alone does not generate or authorize actions.
+Actions accept an exact text label, a simple `#id` or a single `.class` where applicable. Navigation waits take an exact site-relative path. The available inputs are built-in fictional strings. Success checks support visible body text, a visible element, a path or title text. The first observed success ends the session. Use a condition unique to the intended final state. Guided tests use explicit steps. Autonomous tests use bounded live choices.
 
 ## Execution and cost
 

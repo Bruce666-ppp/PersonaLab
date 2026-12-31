@@ -38,6 +38,7 @@ const icons = [
   FileText,
   Settings,
   FlaskConical,
+  ShieldCheck,
 ];
 const classic = "/?classic";
 export default function Research() {
@@ -59,9 +60,12 @@ export default function Research() {
     t("Reports", "报告", "報告"),
     t("Settings", "设置", "設定"),
     t("Experiment Lab", "实验室", "實驗室"),
+    t("Quick Start", "新手入门", "新手入門"),
   ];
   const status = (v: string) =>
     ({
+      partial: t("Partial success", "部分完成", "部分完成"),
+      blocked: t("Blocked", "环境受限", "環境受限"),
       review: t("Needs review", "待复核", "待複核"),
       success: t("Verified", "已验证", "已驗證"),
       failed: t("Failed", "失败", "失敗"),
@@ -256,6 +260,44 @@ export default function Research() {
                   </div>
                 </>
               )}
+              {page === 7 && (
+                <section className="panel card">
+                  <h2>
+                    {t(
+                      "Your first browser test",
+                      "第一次真实测试",
+                      "第一次真實測試",
+                    )}
+                  </h2>
+                  {[
+                    t(
+                      "Select New Test and load Northline or KneeUp. Only test authorized sites.",
+                      "选择新建测试，载入 Northline 或 KneeUp。仅测试已授权网站。",
+                      "選擇新增測試，載入 Northline 或 KneeUp。僅測試已授權網站。",
+                    ),
+                    t(
+                      "Rules rank matching controls without AI. Ollama requires a verified local model and request budget.",
+                      "规则按目标匹配控件，无需 AI。本地 AI 须先验证 Ollama 并授权调用次数。",
+                      "規則按目標匹配控件，無需 AI。本機 AI 須先驗證 Ollama 並授權呼叫次數。",
+                    ),
+                    t(
+                      "Use a destination path. Homepage text alone is insufficient.",
+                      "导航请填写目标路径。首页已有文字不足以证明成功。",
+                      "導覽請填寫目標路徑。首頁已有文字不足以證明成功。",
+                    ),
+                    t(
+                      "In Reports, inspect checks, rankings and captures. If a check failed, compare actual and expected paths before retrying.",
+                      "在报告中查看条件、评分和截图。失败后先对比实际路径与预期路径，再重试。",
+                      "在報告中查看條件、評分和截圖。失敗後先比對實際與預期路徑，再重試。",
+                    ),
+                  ].map((s, i) => (
+                    <p key={i}>
+                      {i + 1}. {s}
+                    </p>
+                  ))}
+                  <button onClick={() => open(1)}>{nav[1]}</button>
+                </section>
+              )}
               {page === 6 && (
                 <p>
                   {t(
@@ -367,6 +409,57 @@ function Builder({
     [calls, C] = useState(3),
     [repeat, T] = useState(1),
     [vision, V] = useState(false);
+  const template = [
+    ["", "", "", "", ""],
+    [
+      w.health.loopback + "/",
+      "Northline · Atlas",
+      "Find and open the Atlas trail",
+      "Atlas trail",
+      "/atlas",
+    ],
+    [
+      "https://bruce666-ppp.github.io/KneeUp/",
+      "KneeUp · Research Lab",
+      "Find and open the Research Lab section of the KneeUp website.",
+      "Research Lab",
+      "/KneeUp/lab/",
+    ],
+    ["", t("Navigation", "网站导航", "網站導覽"), "Open About", "", "/about"],
+    [
+      "",
+      t("Information", "信息查找", "資訊查找"),
+      "Find opening hours",
+      "Opening hours",
+      "",
+    ],
+    [
+      "",
+      t("Accessibility", "无障碍检查", "無障礙檢查"),
+      "Inspect accessible names and keyboard focus",
+      "",
+      "",
+    ],
+  ][sample];
+  function load(i: number) {
+    A(i);
+    G(false);
+    M("DETERMINISTIC");
+    V(false);
+    T(1);
+    const styles =
+      i === 2
+        ? ["careful", "direct", "quick"]
+        : i === 5
+          ? ["keyboard"]
+          : ["direct"];
+    S(
+      w.personas
+        .filter((p) => styles.includes(p.strategy))
+        .slice(0, i === 2 ? 3 : 1)
+        .map((p) => p.id),
+    );
+  }
   const ai = mode === "LOCAL_AI",
     ceiling = ai ? ids.length * calls * repeat : 0;
   return (
@@ -402,6 +495,21 @@ function Builder({
             url,
             title: v("title"),
             description: v("goal"),
+            intent: v("intent"),
+            entity: v("entity"),
+            requirements: [
+              "path",
+              "titleCheck",
+              "hash",
+              "region",
+              "visible",
+              "action",
+            ]
+              .filter((k) => v(k))
+              .map((k) => ({
+                kind: k === "titleCheck" ? "title" : k,
+                value: v(k),
+              })),
             allowed_domain: u.host,
             milestone: v("milestone")
               ? { kind: "text", value: v("milestone") }
@@ -430,8 +538,34 @@ function Builder({
         });
       }}
     >
+      <div className="flex">
+        {[2, 3, 4, 5].map((n, i) => (
+          <button
+            type="button"
+            key={n}
+            aria-pressed={sample === n}
+            onClick={() => load(n)}
+          >
+            {
+              [
+                "KneeUp · Research Lab",
+                t("Website navigation", "网站导航", "網站導覽"),
+                t("Find information", "信息查找", "資訊查找"),
+                t("Accessibility", "无障碍检查", "無障礙檢查"),
+              ][i]
+            }
+          </button>
+        ))}
+      </div>
+      <p>
+        {t(
+          "Only test authorized sites. Check the URL, goal and destination before running.",
+          "仅测试已授权网站。运行前核对网址、目标和目的地。",
+          "僅測試已授權網站。執行前核對網址、目標與目的地。",
+        )}
+      </p>
       {w.health.demo && (
-        <button type="button" onClick={() => A(sample + 1)}>
+        <button type="button" onClick={() => load(1)}>
           {t("Load offline example", "载入离线示例", "載入離線範例")} ·
           Northline
         </button>
@@ -443,7 +577,7 @@ function Builder({
             type="url"
             name="url"
             required
-            defaultValue={sample ? w.health.loopback + "/" : ""}
+            defaultValue={template[0]}
             placeholder="https://example.org/"
           />
         </label>
@@ -453,7 +587,7 @@ function Builder({
             name="title"
             required
             maxLength={120}
-            defaultValue={sample ? "Northline · Atlas" : ""}
+            defaultValue={template[1]}
           />
         </label>
       </div>
@@ -463,7 +597,7 @@ function Builder({
           name="goal"
           required
           maxLength={600}
-          defaultValue={sample ? "Find and open the Atlas trail" : ""}
+          defaultValue={template[2]}
         />
       </label>
       <div className="cols">
@@ -521,16 +655,120 @@ function Builder({
           name="text"
           maxLength={120}
           required={guided}
-          defaultValue={sample ? "Atlas trail" : ""}
+          defaultValue={template[3]}
         />
         <small>
           {t(
-            "Leave blank for exploratory evidence only. Completion will need review.",
-            "留空仅收集证据，完成状态需复核。",
-            "留空僅收集證據，完成狀態需複核。",
+            "Navigation requires activation and destination evidence. Homepage text alone cannot verify it.",
+            "导航要求实际点击和目标状态证据。仅凭首页文字不能通过。",
+            "導覽要求實際點擊和目標狀態證據。僅憑首頁文字不能通過。",
           )}
         </small>
       </label>
+      {ai && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={(e) => {
+            const f = e.currentTarget.form!;
+            if (
+              confirm(
+                t(
+                  "Send only the objective to verified Ollama once? Review the suggested fields before starting.",
+                  "仅向已验证的本地模型发送目标一次？开始前请核对建议字段。",
+                  "僅向已驗證的本機模型傳送目標一次？開始前請核對建議欄位。",
+                ),
+              )
+            )
+              perform(async () => {
+                const a = await api<{ intent: string; entity: string }>(
+                  "providers/parse",
+                  { description: new FormData(f).get("goal"), consent: true },
+                );
+                (f.elements.namedItem("intent") as HTMLSelectElement).value =
+                  a.intent;
+                (f.elements.namedItem("entity") as HTMLInputElement).value =
+                  a.entity;
+              });
+          }}
+        >
+          {t(
+            "Suggest goal with Ollama · 1 extra request",
+            "本地模型解析目标 · 额外一次调用",
+            "本機模型解析目標 · 額外一次呼叫",
+          )}
+        </button>
+      )}
+      <div className="cols">
+        <label>
+          {t("Intent", "任务意图", "任務意圖")}
+          <select
+            name="intent"
+            defaultValue={sample === 2 || sample === 3 ? "navigation" : "auto"}
+          >
+            {["auto", "navigation", "information", "search", "compare"].map(
+              (v, i) => (
+                <option key={v} value={v}>
+                  {
+                    t(
+                      "Auto Navigation Information Search Comparison",
+                      "自动 导航 信息 搜索 比较",
+                      "自動 導覽 資訊 搜尋 比較",
+                    ).split(" ")[i]
+                  }
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+        <label>
+          {t("Target name (optional)", "目标名称（可选）", "目標名稱（選填）")}
+          <input
+            name="entity"
+            defaultValue={sample === 2 ? "Research Lab" : ""}
+          />
+        </label>
+        <label>
+          {t("Exact destination path", "目标精确路径", "目標精確路徑")}
+          <input name="path" placeholder="/about/" defaultValue={template[4]} />
+        </label>
+        <label>
+          {t("Page title contains", "页面标题包含", "頁面標題包含")}
+          <input
+            name="titleCheck"
+            defaultValue={sample === 2 ? "Research Lab" : ""}
+          />
+        </label>
+      </div>
+      <details>
+        <summary>
+          {t(
+            "Additional checks · all must pass",
+            "更多条件 · 必须全部通过",
+            "更多條件 · 必須全部通過",
+          )}
+        </summary>
+        <div className="cols">
+          {["hash", "region", "visible", "action"].map((k, i) => (
+            <label key={k}>
+              {
+                [
+                  t("URL fragment", "网址锚点", "網址錨點"),
+                  t("In viewport", "进入视口", "進入視窗"),
+                  t("Visible element", "可见元素", "可見元素"),
+                  t("Required action", "必要操作", "必要操作"),
+                ][i]
+              }
+              <input
+                name={k}
+                placeholder={
+                  ["#section", "#section", "#details", "navigate"][i]
+                }
+              />
+            </label>
+          ))}
+        </div>
+      </details>
       <label className="row">
         <input type="checkbox" name="authorize" />
         {t(
@@ -825,6 +1063,14 @@ function Study({
         </label>
       )}
       <p>{r.steps.map((s) => s.action).join(" → ")}</p>
+      {!!r.brief?.length && (
+        <section className="panel card">
+          <h2>{t("Evidence summary", "证据摘要", "證據摘要")}</h2>
+          {r.brief.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </section>
+      )}
       {r.error && (
         <p role="alert">
           {t("Session stopped", "会话停止", "工作階段已停止")} · {r.error}
@@ -870,6 +1116,42 @@ function Study({
               <p>
                 {s.reason} · {s.result} {s.error}
               </p>
+              <small>
+                {s.dom?.title} · {s.dom?.url}
+              </small>
+              <b>{t("Verification", "验证条件", "驗證條件")}</b>
+              <div className="flex">
+                {Object.entries(s.checks || {}).map(([k, v]) => (
+                  <span key={k}>
+                    {v ? "✓" : "✗"}{" "}
+                    {(
+                      {
+                        activated: t("Activated", "已点击", "已點擊"),
+                        transition: t("Changed", "状态变化", "狀態變化"),
+                        destination: t("Destination", "目标匹配", "目標匹配"),
+                        stable: t("Stable", "页面稳定", "頁面穩定"),
+                        success: t("Success", "任务成功", "任務成功"),
+                      } as Record<string, string>
+                    )[k] || k}
+                  </span>
+                ))}
+              </div>
+              {!!s.candidates?.length && (
+                <details>
+                  <summary>
+                    {t(
+                      "Decision evidence · total / relevance / strategy",
+                      "决策依据 · 总分 / 相关性 / 策略加分",
+                      "決策依據 · 總分 / 相關性 / 策略加分",
+                    )}
+                  </summary>
+                  {s.candidates.map((c, i) => (
+                    <p key={i}>
+                      {c.label} · {c.score} / {c.relevance} / {c.strategy_bonus}
+                    </p>
+                  ))}
+                </details>
+              )}
               {!!s.calls_used && (
                 <p>
                   {t(
@@ -899,8 +1181,24 @@ function Study({
                   <small>
                     {a.severity} · {a.level} · #{a.steps.join(", ")}
                   </small>
-                  <b>{a.title}</b>
-                  <p>{a.recommendation}</p>
+                  <b>
+                    {a.title === "Resources restricted by runner"
+                      ? t(
+                          "Resources restricted by runner",
+                          "运行器限制了页面资源",
+                          "執行器限制了頁面資源",
+                        )
+                      : a.title}
+                  </b>
+                  <p>
+                    {a.title === "Resources restricted by runner"
+                      ? t(
+                          a.recommendation,
+                          "请对照完整页面核实渲染差异。",
+                          "請對照完整頁面核實渲染差異。",
+                        )
+                      : a.recommendation}
+                  </p>
                 </div>
               ))}
         </div>

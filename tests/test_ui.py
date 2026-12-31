@@ -67,8 +67,16 @@ def test_ui_demo_and_replay(ui):
     with ui.expect_download() as file:
         ui.get_by_text("JSON", exact=True).click()
     assert file.value.suggested_filename.endswith(".json")
+    first_image = ui.locator("img.shot").first.get_attribute("src")
     button("重新运行").click()
-    button("开始测试").click()
+    with ui.expect_response(
+        lambda response: response.url.endswith("/api/runs") and response.request.method == "POST"
+    ) as replay:
+        button("开始测试").click()
+    second_id = replay.value.json()[0]["id"]
+    assert second_id not in first_image
+    # The previous success badge can still be visible while the POST is pending.
+    expect(ui.locator(f'img.shot[src*="{second_id}"]').first).to_be_visible(timeout=45000)
     expect(ui.get_by_text("成功", exact=True)).to_be_visible(timeout=45000)
     expect(ui.get_by_text("当前画像与模式共", exact=False)).to_be_visible()
     button("工作概览").click()
@@ -141,6 +149,16 @@ def test_research_workspace(ui):
     ui.get_by_label("Language", exact=True).select_option("0")
     button("Edit").wait_for()
     preview("05-personas")
+    button("Quick Start").click()
+    preview("quick-start")
+    button("New Test").click()
+    button("KneeUp · Research Lab").click()
+    expect(ui.get_by_label("Exact destination path")).to_have_value("/KneeUp/lab/")
+    preview("kneeup-template")
+    ui.get_by_label("Language", exact=True).select_option("1")
+    button("新手入门").click()
+    expect(ui.get_by_text("第一次真实测试")).to_be_visible()
+    ui.get_by_label("Language", exact=True).select_option("0")
     button("Experiment Lab").click()
     expect(ui.get_by_text("Maximum model requests", exact=False)).to_be_visible()
     button("Settings").click()

@@ -41,7 +41,8 @@ function Diff({
   others: Run[];
   fail: Props["fail"];
 }) {
-  const [prior, pick] = useState(others[0]?.id);
+  const [selected, pick] = useState("");
+  const prior = others.find((x) => x.id === selected)?.id || others[0]?.id;
   const [diff, set] = useState<Comparison>();
   useEffect(() => {
     let stale = false;
@@ -117,6 +118,7 @@ export function Session({ id, w, open, back, retry, onChange, fail }: Props) {
         if (stop) return;
         set(result);
         if (active(result)) handle = window.setTimeout(poll, 750);
+        else onChange();
       } catch (e) {
         if (!stop) fail(String(e));
       }
@@ -126,7 +128,7 @@ export function Session({ id, w, open, back, retry, onChange, fail }: Props) {
       stop = true;
       clearTimeout(handle);
     };
-  }, [url, fail]);
+  }, [url, fail, onChange]);
   if (!r) return <p role="status">正在读取运行记录…</p>;
   const row = w.find((x) => x.id === id),
     group = w.filter((x) => x.batch === r.batch);

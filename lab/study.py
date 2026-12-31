@@ -78,11 +78,16 @@ def render(rows, folder, h):
     for a in rows:
         body += "<tr>" + "".join(f"<td>{safe(x)}</td>" for x in comparison(a)) + "</tr>"
     body += "</table>"
+    body += verdict(rows)
     body += "<p>" + NOTICE + "</p><p>" + safe(" · ".join(r.get("questions", []))) + "</p>"
-    body += "<p>" + safe(json.dumps(analysis(rows), ensure_ascii=False)) + "</p>"
+    body += (
+        "<details><summary>JSON</summary><p>"
+        + safe(json.dumps(analysis(rows), ensure_ascii=False))
+        + "</p></details>"
+    )
     for a in rows:
         body += (
-            "<details open><summary>"
+            "<details><summary>"
             + safe(a.get("source", "Legacy") + " · " + a.get("observation", "—"))
             + "</summary>"
             + safe(
@@ -123,12 +128,19 @@ def render(rows, folder, h):
         body += f"<article><b>{safe(i['severity'])} · {safe(i['title'])}</b><br>{safe(a['persona']['name'])} · {safe(i.get('evidence_type', i['level']))} · {safe(i.get('confidence', ''))} · {safe(i.get('url') or '')} "
         for n in i["steps"]:
             body += f'<a href="#{a["id"]}-{n}">#{n}</a> '
-        body += f"<p>{safe(i['recommendation'])}</p></article>"
+        if task.get("language", "en") != "en" and i["title"] == "Resources restricted by runner":
+            body += "<p>运行器限制资源。页面可能显示不完整，请先核对原始页面，再判断是否存在设计问题。</p></article>"
+        else:
+            body += (
+                f"<p>{safe(i['recommendation'])}</p><p>{safe(i.get('retest', ''))}</p></article>"
+            )
     for a in rows:
         body += f"<h2>{h[10]} · {safe(a['persona']['name'])}</h2>{safe(a['persona']['assumptions'])}<p>{safe(a['error'])}</p>"
         for step in a["steps"]:
             n = step["id"]
             body += f'<figure id="{a["id"]}-{n}"><b>#{n} {safe(step["action"])} · {safe(step["target"])}</b> / {safe(step["result"])}<p>{safe(step["reason"])} · {safe(step["error"])}</p>'
+            body += f"<p>{safe((step.get('dom') or {}).get('url', ''))} · {safe((step.get('dom') or {}).get('title', ''))}</p>"
+            body += checks(step, task.get("language", "en") != "en")
             if step["screenshot"]:
                 path = folder(a) / step["screenshot"]
                 if path.is_file():
@@ -169,3 +181,88 @@ async def export(q, r, fmt):
         }[fmt],
         headers={"Content-Disposition": f'attachment; filename="study-{r["batch"][:8]}.{fmt}"'},
     )
+
+
+def checks(step, zh):
+    labels = {
+        "activated": "已执行点击",
+        "transition": "状态已变化",
+        "destination": "目标已确认",
+        "stable": "页面稳定",
+        "success": "任务完成",
+    }
+    html = " · ".join(
+        ("✓ " if v else "✗ ") + safe(labels.get(k, k) if zh else k)
+        for k, v in step.get("checks", {}).items()
+    )
+    if step.get("candidates"):
+        html += "<details><summary>" + ("候选评分" if zh else "Candidate scores") + "</summary>"
+        html += (
+            "".join(
+                f"<p>{safe(c['label'])} · {c['score']} ({c['relevance']} + {c['strategy_bonus']} + {c['score'] - c['relevance'] - c['strategy_bonus']})</p>"
+                for c in step["candidates"][:6]
+            )
+            + "</details>"
+        )
+    return html
+
+
+def verdict(rows):
+    zh = rows[0]["task"].get("language", "en") != "en"
+
+    def tr(en, cn):
+        return cn if zh else en
+
+    html = "<h2>" + tr("What the evidence shows", "证据解读") + "</h2>"
+    statuses = {
+        "success": "已验证成功",
+        "failed": "失败",
+        "review": "待复核",
+        "partial": "部分完成",
+        "blocked": "环境受限",
+        "timeout": "超时",
+    }
+    same = len({tuple(r.get("route", [])) for r in rows}) == 1
+    if len(rows) > 1:
+        html += (
+            "<b>"
+            + (
+                tr("Same control sequence across runs", "各次操作控件序列相同")
+                if same
+                else tr("Control sequences differ", "操作控件序列存在差异")
+            )
+            + "</b>"
+        )
+    for r in rows:
+        v = r.get("verification", {})
+        label = statuses.get(r["status"], r["status"]) if zh else r["status"]
+        html += f"<article><b>{safe(r['persona']['name'])} · {safe(r['persona']['strategy'])} · {safe(label)}</b><p>{safe(' → '.join(r.get('route', [])) or '—')}</p>"
+        html += "".join("<p>" + safe(note) + "</p>" for note in r.get("brief", []))
+        if v.get("initial_match_risk") and not r.get("brief"):
+            html += tr(
+                "The entry page already contained the target phrase. Text alone could give a false positive. Retest with an exact destination path.",
+                "起始页已有目标文字，仅检查文字会误判。复测时保留精确路径条件。",
+            )
+        if r["steps"]:
+            last = r["steps"][-1]
+            html += f'<p><a href="#{r["id"]}-{last["id"]}">#{last["id"]}</a> {checks(last, zh)}</p>'
+            if v.get("render_limited"):
+                html += tr(
+                    "Restricted resources may hide controls or change layout. Compare with an authorized full rendering before attributing friction to design.",
+                    "资源受限可能隐藏控件或改变布局。先与授权环境完整渲染结果对照，再判断设计影响。",
+                ) + safe((last.get("dom") or {}).get("restricted", {}))
+            if r["status"] != "success":
+                html += tr(
+                    "Review the last capture and candidate labels. Confirm the route, then retest with the same viewport.",
+                    "查看最后截图和候选标签，核实入口和路径后在相同视口复测。",
+                )
+        html += "</article>"
+    html += (
+        "<p>"
+        + tr(
+            "Execution time measures software, not people. These events alone do not establish a usability defect.",
+            "耗时为程序执行时间。仅凭这些记录不足以确认真人使用障碍。",
+        )
+        + "</p>"
+    )
+    return html

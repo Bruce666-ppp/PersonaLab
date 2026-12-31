@@ -147,6 +147,7 @@ class Model:
     async def choose(self, actions, observation, browser):
         payload = {
             "goal": self.run["task"]["description"],
+            "structured_goal": self.run.get("goal"),
             "success": self.run["task"]["success"],
             "strategy": self.run["persona"]["strategy"],
             "assumptions": self.run["persona"]["assumptions"],

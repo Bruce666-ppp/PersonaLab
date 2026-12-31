@@ -20,6 +20,8 @@ SNAPSHOT = """() => {
    if(e.matches('button,input:not([type=hidden]),textarea,select,[role="button"]') && !label(e) && !e.hasAttribute('aria-labelledby')) warnings.push('Check control name at node '+i)
  }
  return {title:document.title.slice(0,160), text:(document.body?.innerText||'').slice(0,2400),
+    headings:[...document.querySelectorAll("h1,h2,[role=heading]")].filter(visible).slice(0,24).map(e=>label(e)),
+    sections:[...document.querySelectorAll("h1,h2,[role=heading]")].filter(e=>visible(e)&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight).slice(0,20).map(label),
     viewport:[innerWidth,innerHeight],
     boxes:nodes.map(e=>{const {x,y,width,height}=e.getBoundingClientRect();return [x,y,width,height].map(Math.round)}),
     focus:nodes.indexOf(document.activeElement), scroll:Math.round(scrollY),
@@ -86,9 +88,31 @@ class Browser:
             return await self.locator(cond.value).first.is_visible()
         return cond.value in await self.page.locator("body").inner_text()
 
+    async def settle(self):
+        # Sample across paints. Do not wait for unrelated streaming requests.
+        old = None
+        repeats = 0
+        for _ in range(10):
+            await asyncio.sleep(0.12)
+            state = await self.page.evaluate(
+                "()=>[location.href,document.title,document.readyState,scrollY,document.body?.scrollHeight,document.body?.innerText.slice(0,3200),document.images.length,Array.from(document.images).filter(i=>i.complete).length]"
+            )
+            repeats = repeats + 1 if old == state else 0
+            if repeats >= 3 and state[2] == "complete":
+                return True
+            old = state
+        return False
+
     async def observe(self):
         self.check_scope()
         data = await self.page.evaluate(SNAPSHOT)
+        for key in ["headings", "sections"]:
+            data[key] = [clean(x) for x in data[key]]
+        frag = urlsplit(self.page.url).fragment
+        data.update(
+            hash=clean(frag) if re.fullmatch(r"[a-zA-Z0-9_/-]{0,80}", frag) else "",
+            restricted=dict(self.gate.categories),
+        )
         data["text"] = clean(data["text"])
         data["title"] = clean(data["title"])
         data["nodes"] = [[tag, clean(label)] for tag, label in data["nodes"]]

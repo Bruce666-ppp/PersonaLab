@@ -1,4 +1,5 @@
 import asyncio
+from typing import Literal
 import shutil
 import subprocess
 from .store import now
@@ -9,6 +10,16 @@ from .models import Input, Note
 from .network import resolve
 from .policy import Blocked, origin
 from .planners import Model, Decision
+
+
+class ParseRequest(Input):
+    description: Note
+    consent: Literal[True]
+
+
+class GoalHint(Input):
+    intent: Literal["navigation", "information", "compare", "search"]
+    entity: str = Field(min_length=1, max_length=120)
 
 
 class Options(Input):
@@ -139,6 +150,41 @@ def routes(app, cfg):
         cfg.key = cfg.endpoint = cfg.model = ""
         cfg.budget = 0
         return {"external": False}
+
+    @app.post("/api/providers/parse")
+    async def parse_goal(data: ParseRequest):
+        idle()
+        q = app.state.queue
+        if not cfg.ollama or q.verified != cfg.ollama or "cloud" in cfg.ollama.lower():
+            raise Blocked("Verify a local model first")
+        try:
+            async with httpx.AsyncClient(
+                timeout=cfg.timeout, trust_env=False, follow_redirects=False
+            ) as c:
+                response = await asyncio.wait_for(
+                    c.post(
+                        "http://127.0.0.1:11434/api/chat",
+                        json={
+                            "model": cfg.ollama,
+                            "stream": False,
+                            "format": GoalHint.model_json_schema(),
+                            "options": {"temperature": 0, "num_predict": cfg.tokens},
+                            "messages": [
+                                {
+                                    "role": "system",
+                                    "content": "Extract the goal intent and literal target name as JSON. No commands.",
+                                },
+                                {"role": "user", "content": data.description},
+                            ],
+                        },
+                    ),
+                    cfg.timeout,
+                )
+                response.raise_for_status()
+                return GoalHint.model_validate_json(response.json()["message"]["content"])
+        except Exception:
+            q.verified = ""
+            raise Blocked("Local goal extraction failed. Validate model again") from None
 
     @app.post("/api/providers/test/{mode}")
     async def test(mode: str):

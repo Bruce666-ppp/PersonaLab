@@ -2,11 +2,15 @@
 
 **Different minds. Better experiences.**
 
-PersonaLab 用真实 Chromium 验证网页上的任务路径。你可以编写行为假设、比较不同策略、查看过程截图，再决定哪些问题值得找真实用户验证。当前版本为 **2.1.0-alpha.1 预览版**。本地应用默认英文，可切换简繁中文，独立产品站提供英文介绍及标注为 Sample data 的交互示例。
+PersonaLab 用真实 Chromium 验证网页上的任务路径。你可以编写行为假设、比较不同策略、查看过程截图，再决定哪些问题值得找真实用户验证。当前版本为 **2.2.0-alpha.1 预览版**。本地应用默认英文，可切换简繁中文，独立产品站提供英文介绍及标注为 Sample data 的交互示例。
 
 [English](README.md) · [架构图](docs/02-architecture.md) · [验收记录](docs/05-verification.md) · [安全边界](SECURITY.md)
 
 [官网](https://bruce666-ppp.github.io/PersonaLab/) · [模拟演示](https://bruce666-ppp.github.io/PersonaLab/#demo) · [Windows 操作指南](USER_GUIDE.md)
+
+[V2.2 快速上手](docs/V2.2_QUICK_START.md) · [验收记录](docs/V2.2_VALIDATION_REPORT.md) · [限制](docs/V2.2_KNOWN_LIMITATIONS.md)
+
+在新建测试中选择 KneeUp · Research Lab，查看实际点击、路径、标题和截图。首页已有文字不能单独通过导航验证。已有 V2.1 用户无需新增依赖。
 
 ## 免费启动
 

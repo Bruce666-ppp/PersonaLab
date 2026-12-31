@@ -87,6 +87,13 @@ export type Issue = {
   recommendation: string;
 };
 export type Step = {
+  checks?: Record<string, boolean>;
+  candidates?: {
+    label: string;
+    score: number;
+    relevance: number;
+    strategy_bonus: number;
+  }[];
   calls_used?: number;
   decision?: unknown;
   usage?: unknown;
@@ -111,6 +118,8 @@ export type Step = {
 export type Detail = Omit<Run, "title" | "persona_name" | "step_count"> & {
   task: Task;
   persona: Persona;
+  brief?: string[];
+  route?: string[];
   issues: Issue[];
   feedback?: {
     step: number;
@@ -176,6 +185,10 @@ export const date = (x: string) =>
   });
 export const statusLabel: Record<string, string> = {
   success: "成功",
+  review: "待复核",
+  blocked: "环境受限",
+  partial: "部分完成",
+  paused: "已暂停",
   failed: "失败",
   timeout: "超时",
   running: "执行中",

@@ -59,7 +59,15 @@ class Condition(Input):
     value: Name
 
 
+class Criterion(Input):
+    kind: Literal["text", "path", "visible", "title", "hash", "region", "action", "changed"]
+    value: Name
+
+
 class Task(Input):
+    intent: Literal["auto", "navigation", "information", "compare", "search"] = "auto"
+    entity: Note = ""
+    requirements: list[Criterion] = Field(default_factory=list, max_length=8)
     project_id: Name
     title: Name
     description: Note = ""

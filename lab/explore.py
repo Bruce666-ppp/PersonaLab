@@ -5,6 +5,7 @@ import re
 from typing import Literal
 from playwright.async_api import Error
 from .agent import Agent
+from .goals import relevance
 from .browser import clean, NAVIGATION
 from .models import Input, Action
 from .network import RISK, safe_path
@@ -21,6 +22,9 @@ class Option(Input):
 
 ELEMENTS = "a[href],button,input[type=search],input[type=text],select"
 DESCRIBE = """e=>({
+ visible:(e.innerText||"").trim().slice(0,120),semantic:e.getAttribute("role")||e.localName,
+ inView:e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight,
+ navigation:!!e.closest("nav,header,[role=navigation]"),
  tag:e.localName,label:(e.getAttribute('aria-label')||e.labels?.[0]?.innerText||e.innerText||e.placeholder||e.title||'').trim().slice(0,120),
  href:e.href||'', unsafe:!!(e.disabled||e.target||e.hasAttribute('download')||e.closest('[contenteditable]')||(e.form&&e.type!=='button'&&e.localName!=='input')),
  filled:!!e.value,
@@ -56,7 +60,7 @@ def score(item, goal, person, focused):
         value -= 10
     if item.kind == "fill":
         value += 14
-    if re.search(r"search|搜索|搜尋", label):
+    if re.search(r"\bsearch\b|搜索|搜尋", label):
         value += 5
     if re.search(r"explore|project|research|menu|导航|專案", label):
         value += 2
@@ -78,6 +82,19 @@ def score(item, goal, person, focused):
     if person.get("pressure") == "High" and item.kind == "navigate":
         value += 2
     return value
+
+
+def rank(item, info, goal, person):
+    relevance_score = relevance(goal["entity"], info)
+    style = person["strategy"]
+    bonus = {
+        "careful": (9 if info["visible"] else -14) + 8 * info["navigation"],
+        "direct": 6 * (item.kind in ("navigate", "fill")),
+        "quick": 10 * info["inView"] + 6 * (item.kind == "navigate"),
+        "keyboard": 12 * info["focus"] + 8 * (info["semantic"] in ("a", "button", "link")),
+        "inspect": 10 * (not info["navigation"] and bool(relevance_score)),
+    }[style]
+    return relevance_score, bonus
 
 
 class Explorer(Agent):
@@ -118,9 +135,12 @@ class Explorer(Agent):
                 else:
                     continue
                 for item in candidates:
+                    rel, bonus = rank(item, info, self.run["goal"], self.run["persona"])
+                    base = score(item, self.task.description, self.run["persona"], info["focus"])
+                    info = {**info, "rel": rel, "bonus": bonus}
                     options.append(
                         (
-                            score(item, self.task.description, self.run["persona"], info["focus"]),
+                            rel + bonus + base + int(info["inView"]),
                             item,
                             node,
                             info,
@@ -138,7 +158,32 @@ class Explorer(Agent):
         if not hasattr(self, "attempts"):
             self.attempts = set()
         options = await self.menu()
+        self.run["ranking"] = [
+            dict(
+                label=o[1].target,
+                action=o[1].kind,
+                score=o[0],
+                relevance=o[3]["rel"],
+                strategy_bonus=o[3]["bonus"],
+                in_view=o[3]["inView"],
+                role=clean(o[3]["semantic"][:40]),
+            )
+            for o in options[:16]
+        ]
         if self.run["mode"] == "DETERMINISTIC":
+            if self.run["goal"]["intent"] == "navigation":
+                options = [
+                    o
+                    for o in options
+                    if o[3]["rel"]
+                    or (
+                        self.task.test_data
+                        and (
+                            o[1].kind == "fill" or re.search(r"\bsearch\b|搜索", o[1].target, re.I)
+                        )
+                    )
+                    or re.fullmatch("menu|菜单|選單", o[1].target, re.I)
+                ]
             visited = {s["dom"]["url"] for s in self.run["steps"] if s.get("dom")}
             options = [
                 o
@@ -172,7 +217,11 @@ class Explorer(Agent):
         if self.run["mode"] == "DETERMINISTIC":
             if obs["dialog"]:
                 extras.insert(0, extras[3])
-            if self.strategy == "quick":
+            if self.strategy == "quick" or (
+                not options
+                and self.run["goal"]["intent"] == "navigation"
+                and len(self.run["steps"]) >= 3
+            ):
                 extras = [Option(kind="blocker")]
             extras = [
                 a
@@ -191,7 +240,9 @@ class Explorer(Agent):
         self.selected = node, info
         if self.run["mode"] == "DETERMINISTIC":
             reason = (
-                "Goal and control ranking · " + self.strategy if node else "No new matching control"
+                f"{self.strategy} · {item.target} · score {options[idx][0]} · relevance {info['rel']} · strategy {info['bonus']}"
+                if node
+                else "No new matching control"
             )
         return item, reason
 
@@ -205,7 +256,9 @@ class Explorer(Agent):
         node, info = self.selected
         if node:
             try:
-                if not await node.is_visible() or await node.evaluate(DESCRIBE) != info:
+                if not await node.is_visible() or await node.evaluate(DESCRIBE) != {
+                    k: v for k, v in info.items() if k not in ("rel", "bonus")
+                }:
                     raise Error("Changed")
             except Error:
                 matches = [

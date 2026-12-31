@@ -116,6 +116,18 @@ class Queue:
         return rows
 
     def finish(self, r, status, error=""):
+        if status in ("failed", "review") and r.get("goal"):
+            if any(s["checks"].get("milestone") for s in r["steps"]):
+                status = "partial"
+            elif (
+                status == "failed"
+                and any(
+                    k in error.lower()
+                    for k in ("blocked", "outside configured", "unavailable", "tls/dns")
+                )
+                and r["task"].get("exploration") == "autonomous"
+            ):
+                status = "blocked"
         r.update(status=status, error=error, finished=now())
         evaluate(r)
         self.store.put("run", r)
@@ -145,6 +157,10 @@ class Queue:
                     r["steps"][-1]["image_digest"] = sha256(
                         (self.folder(r) / name).read_bytes()
                     ).hexdigest()
+                    if len(r["steps"]) > 1:
+                        r["steps"][-1]["same_image_as_previous"] = r["steps"][-1][
+                            "image_digest"
+                        ] == r["steps"][-2].get("image_digest")
                 self.store.put("run", r)
 
             save()

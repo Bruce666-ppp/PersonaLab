@@ -4,6 +4,7 @@ from time import monotonic
 from playwright.async_api import Error, TimeoutError as LocatorTimeout
 
 from .browser import session
+from . import goals
 from .models import Action, Task
 from .planners import Rules, Model
 from .policy import Blocked
@@ -20,6 +21,8 @@ class Agent:
     def __init__(self, cfg, run, save, spend):
         self.cfg, self.run, self.save = cfg, run, save
         self.task = task_from(run["task"])
+        run["goal"] = goals.parse(self.task)
+        self.executed = set()
         self.strategy = run["persona"]["strategy"]
         self.remaining = list(self.task.steps)
         self.planner = Rules() if run["mode"] == "DETERMINISTIC" else Model(cfg, run, spend)
@@ -61,7 +64,7 @@ class Agent:
             raise Blocked("Failure condition observed")
         if self.task.milestone:
             self.observed["milestone"] = await self.browser.matches(self.task.milestone)
-        self.observed["success"] = await self.browser.matches(self.task.success)
+        self.observed["success"] = await goals.verify(self, first)
         return self.observed["success"]
 
     async def record(self, action, reason, obs, result, error, elapsed):
@@ -71,6 +74,12 @@ class Agent:
         if obs and self.run["screenshots"]:
             try:
                 shot = await self.browser.capture(step_id)
+                after = await self.observe()
+                if any(
+                    after.get(k) != obs.get(k)
+                    for k in ("url", "title", "hash", "scroll", "headings")
+                ):
+                    capture_error = "Page changed during capture. Treat image as unverified."
                 if not shot:
                     capture_error = "Screenshot exceeded the 600 KB limit"
             except LocatorTimeout:
@@ -91,6 +100,9 @@ class Agent:
                 "calls_used": self.run["calls_used"],
                 "decision": self.run.pop("pending_decision", None),
                 "usage": self.run.pop("pending_usage", None),
+                "candidates": self.run.pop("ranking", []),
+                "before_step": step_id - 1 if step_id > 1 else None,
+                "replan": result == "ok" and not self.observed.get("success"),
                 "timestamp": now(),
                 "result": result,
                 "checks": self.observed,
@@ -144,7 +156,13 @@ class Agent:
                     if action and action.kind not in self.task.allowed_actions:
                         raise Blocked("Action outside configured policy")
                     await self.act(action)
-                    obs = await self.observe()
+                    if action:
+                        self.executed.add(action.kind)
+                    stable = await self.browser.settle()
+                    if not stable and action and action.kind in ("navigate", "click"):
+                        stable = await self.browser.settle()
+                    obs = self.current = await self.observe()
+                    obs["stable"] = stable
                     success = await self.verify(i == 0)
                     if success:
                         result = "verified"
@@ -154,11 +172,13 @@ class Agent:
                         # Permit asynchronous rendering without modifying the task.
                         for _ in range(4):
                             await asyncio.sleep(0.2)
+                            stable = await self.browser.settle()
+                            obs = self.current = await self.observe()
+                            obs["stable"] = stable
                             if await self.verify(False):
                                 success = True
                                 result = "verified"
                                 break
-                        obs = await self.observe()
                         if not success:
                             raise Blocked("Success condition unmet")
                     if self.retried:
@@ -217,7 +237,7 @@ class Agent:
                     return
                 if action and action.kind in ("finish", "blocker"):
                     break
-            if not self.task.success:
+            if not self.task.success and not self.task.requirements:
                 self.run["review_required"] = True
                 return
             raise Blocked("Step limit reached")
