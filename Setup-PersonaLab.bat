@@ -1,7 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if exist ".venv\Scripts\python.exe" goto install
+if not exist ".venv\Scripts\python.exe" goto create
+".venv\Scripts\python.exe" -m pip --version >nul 2>&1 && goto install
+:create
 py -3.12 -m venv .venv
 if errorlevel 1 python -m venv .venv
 :install

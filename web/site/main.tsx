@@ -287,11 +287,11 @@ function Site() {
           <h2>{t("Choose your first experience", "第一次使用？从这里开始")}</h2>
           <div className="features">
             <article><h3>{t("1. Try the online demo", "1. 体验在线演示")}</h3><p>{t("No installation. Select a persona, keep the example URL and objective, then click Start simulation and Next step until the sample report appears. This is scripted data, not a real website test.", "无需安装。选择虚拟用户，保留示例网址和目标，点击开始模拟，再逐步点击下一步，直到出现示例报告。演示使用预设数据，不会真实访问网站。")}</p><a href="#demo">{t("Open demo", "打开演示")}</a></article>
-            <article><h3>{t("2. Run a real browser test locally", "2. 在本地运行真实浏览器测试")}</h3><p>{t("Install Python 3.12 and Node.js 24, clone the V2.1 branch, run Setup-PersonaLab.bat once and Start-PersonaLab.bat. Open the local workspace. GitHub Pages cannot run the backend.", "安装 Python 3.12 和 Node.js 24，克隆 V2.1 分支，首次运行 Setup-PersonaLab.bat，之后运行 Start-PersonaLab.bat。打开本地工作台。GitHub Pages 无法运行后端。")}</p><a href="#install">{t("Installation steps", "安装步骤")}</a></article>
+            <article><h3>{t("2. Run a real browser test locally", "2. 在本地运行真实浏览器测试")}</h3><p>{t("Install Python 3.12 and Node.js 24, clone the main branch, run Setup-PersonaLab.bat once and Start-PersonaLab.bat. Open the local workspace. GitHub Pages cannot run the backend.", "安装 Python 3.12 和 Node.js 24，克隆 main 分支，首次运行 Setup-PersonaLab.bat，之后运行 Start-PersonaLab.bat。打开本地工作台。GitHub Pages 无法运行后端。")}</p><a href="#install">{t("Installation steps", "安装步骤")}</a></article>
             <article><h3>{t("3. Complete your first test", "3. 完成第一次测试")}</h3><p>{t("New Test → Load offline example → Allow fictional input (Atlas). Keep Autonomous Testing and Rule-based selected, choose personas and click Start test. Inspect Live Session, then export evidence from Reports.", "新建测试 → 加载离线示例 → 允许虚构输入（Atlas）。保留自主测试和规则模式，选择虚拟用户并开始测试。在实时会话中查看证据，再从报告页面导出。")}</p><a href="http://127.0.0.1:8000/">{t("Open local workspace (after startup)", "打开本地工作台（启动后）")}</a></article>
           </div>
           <p className="note">{t("Use only authorized targets. Rule-based testing needs no API key. Local Ollama inference is optional and real AI/vision remain unverified. Simulated personas do not replace human research.", "仅测试获得授权的网站。规则模式无需 API 密钥。本地 Ollama 推理为可选功能，真实 AI 与视觉能力尚未验证。虚拟用户不能替代真人研究。")}</p>
-          <a href={repo + "/blob/feature/persona-lab-v2-1/USER_GUIDE.md"}>{t("Full user guide", "完整使用指南")}</a>
+          <a href={repo + "/blob/main/USER_GUIDE.md"}>{t("Full user guide", "完整使用指南")}</a>
         </section>
         <Sandbox zh={zh} />
         <section id="how" className="wrap section">
@@ -367,13 +367,13 @@ function Site() {
               <a href="http://127.0.0.1:8000/">{t("open your local workspace", "打开本地工作台")}</a> and
               choose New Test.
             </p>
-            <a href={repo + "/tree/feature/persona-lab-v2-1#quick-start"}>
+            <a href={repo + "/tree/main#quick-start"}>
               {t("Setup guide", "安装指南")}
             </a>
           </div>
           <pre>
             <code>
-              {"git clone -b feature/persona-lab-v2-1 " +
+              {"git clone -b main " +
                 repo +
                 ".git\ncd PersonaLab\nSetup-PersonaLab.bat\nStart-PersonaLab.bat"}
             </code>
